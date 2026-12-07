@@ -1,32 +1,44 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { useReactToPrint } from "react-to-print";
-import { fetchQuoteById } from "../lib/db";
+import { fetchQuoteById, fetchSettings } from "../lib/db";
+import { useAuth } from "../context/AuthContext";
 import QuotePreview from "../components/quote/QuotePreview";
 
 export default function QuoteDetails() {
   const { id } = useParams();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const quoteRef = useRef(null);
 
   const [quote, setQuote] = useState(null);
+  const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchQuoteById(id)
-      .then(setQuote)
-      .catch(() => setError("Quote not found."))
-      .finally(() => setLoading(false));
-  }, [id]);
+    async function load() {
+      try {
+        const [q, s] = await Promise.all([
+          fetchQuoteById(id),
+          fetchSettings(user.id),
+        ]);
+        setQuote(q);
+        setSettings(s);
+      } catch {
+        setError("Quote not found.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, [id, user.id]);
 
   const handlePrint = useReactToPrint({
     contentRef: quoteRef,
     documentTitle: (() => {
       if (!quote) return "Quote";
-      const settings =
-        JSON.parse(localStorage.getItem("businessSettings")) || {};
-      const company = settings.companyName || "QuoteFlow";
+      const company = settings?.company_name || "QuoteFlow";
       const num = quote.quote_number || `#${quote.id}`;
       return `${company}_${num}_${quote.customer_name}`;
     })(),
@@ -64,7 +76,7 @@ export default function QuoteDetails() {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => navigate(`/quotes/${quote.id}/edit`)}
-            className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm"
+            className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg text-sm"
           >
             Edit Quote
           </button>
@@ -172,6 +184,7 @@ export default function QuoteDetails() {
       <div className="hidden">
         <div ref={quoteRef}>
           <QuotePreview
+            settings={settings}
             quoteId={quote.id}
             quoteNumber={quote.quote_number}
             createdAt={quote.created_at}

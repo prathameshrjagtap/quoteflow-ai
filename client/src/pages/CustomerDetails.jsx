@@ -33,7 +33,7 @@ export default function CustomerDetails() {
   const getStatusColor = (status) => {
     switch (status) {
       case "Paid": return "bg-green-600";
-      case "Approved": return "bg-blue-600";
+      case "Approved": return "bg-emerald-600";
       case "Sent": return "bg-yellow-600";
       default: return "bg-slate-600";
     }
@@ -86,7 +86,7 @@ export default function CustomerDetails() {
       {/* Customer Header */}
       <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mb-6">
         <div className="flex items-center gap-5">
-          <div className="w-16 h-16 rounded-full bg-blue-600 flex items-center justify-center text-2xl font-bold shrink-0">
+          <div className="w-16 h-16 rounded-full bg-emerald-600 flex items-center justify-center text-2xl font-bold shrink-0">
             {customer.name.charAt(0).toUpperCase()}
           </div>
           <div>
@@ -140,7 +140,7 @@ export default function CustomerDetails() {
 
             <button
               onClick={() => navigate("/create-quote")}
-              className="mt-6 bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-lg font-medium transition-colors"
+              className="mt-6 bg-emerald-600 hover:bg-emerald-700 px-5 py-2 rounded-lg font-medium transition-colors"
             >
               Create New Quote
             </button>

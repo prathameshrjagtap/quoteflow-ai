@@ -14,10 +14,15 @@ export default function QuotePrintTemplate({
   subtotal,
   gst,
   grandTotal,
+  gstRate,
   aiSummary,
 }) {
   const settings =
     JSON.parse(localStorage.getItem("businessSettings")) || {};
+
+  const displayRate = gstRate != null
+    ? gstRate
+    : subtotal > 0 ? Math.round((gst / subtotal) * 100) : 0;
 
   const date = createdAt
     ? new Date(createdAt).toLocaleDateString("en-IN", {
@@ -129,7 +134,7 @@ export default function QuotePrintTemplate({
             <span>₹{Number(subtotal).toFixed(2)}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", color: "#374151" }}>
-            <span>GST (18%)</span>
+            <span>GST ({displayRate}%)</span>
             <span>₹{Number(gst).toFixed(2)}</span>
           </div>
           <div style={{

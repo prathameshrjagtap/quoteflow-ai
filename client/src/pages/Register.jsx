@@ -59,7 +59,7 @@ export default function Register() {
   }, [verifyPrompt, navigate]);
 
   const inputClass =
-    "w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 transition-colors";
+    "w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500 transition-colors";
 
   if (verifyPrompt) {
     return (
@@ -74,7 +74,7 @@ export default function Register() {
           </p>
           <Link
             to="/login"
-            className="inline-block mt-6 text-blue-400 hover:text-blue-300 font-medium"
+            className="inline-block mt-6 text-emerald-400 hover:text-emerald-300 font-medium"
           >
             Go to Sign In
           </Link>
@@ -149,7 +149,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
+              className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
             >
               {loading ? "Creating account…" : "Create Account"}
             </button>
@@ -159,7 +159,7 @@ export default function Register() {
             Already have an account?{" "}
             <Link
               to="/login"
-              className="text-blue-400 hover:text-blue-300 font-medium"
+              className="text-emerald-400 hover:text-emerald-300 font-medium"
             >
               Sign in
             </Link>

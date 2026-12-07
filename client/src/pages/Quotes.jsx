@@ -64,7 +64,7 @@ export default function Quotes() {
   const getStatusColor = (status) => {
     switch (status) {
       case "Paid": return "bg-green-600";
-      case "Approved": return "bg-blue-600";
+      case "Approved": return "bg-emerald-600";
       case "Sent": return "bg-yellow-600";
       default: return "bg-slate-600";
     }
@@ -139,7 +139,7 @@ export default function Quotes() {
         </div>
         <button
           onClick={() => navigate("/create-quote")}
-          className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg font-medium"
+          className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg font-medium"
         >
           + New Quote
         </button>
@@ -153,12 +153,12 @@ export default function Quotes() {
             placeholder="Search by name or email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-500 transition-colors"
+            className="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
           />
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 transition-colors"
+            className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
           >
             {STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>
@@ -169,7 +169,7 @@ export default function Quotes() {
           <select
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 transition-colors"
+            className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
           >
             {DATE_OPTIONS.map((d) => (
               <option key={d.value} value={d.value}>
@@ -210,7 +210,7 @@ export default function Quotes() {
 
           <button
             onClick={() => navigate("/create-quote")}
-            className="mt-6 bg-blue-600 hover:bg-blue-700 px-5 py-3 rounded-lg font-medium transition-colors"
+            className="mt-6 bg-emerald-600 hover:bg-emerald-700 px-5 py-3 rounded-lg font-medium transition-colors"
           >
             Create Your First Quote
           </button>
@@ -221,7 +221,7 @@ export default function Quotes() {
           <p className="text-slate-400">No quotes match your filters.</p>
           <button
             onClick={clearFilters}
-            className="mt-4 text-blue-400 hover:text-blue-300 text-sm underline"
+            className="mt-4 text-emerald-400 hover:text-emerald-300 text-sm underline"
           >
             Clear filters
           </button>

@@ -28,7 +28,7 @@ export default function Login() {
   };
 
   const inputClass =
-    "w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 transition-colors";
+    "w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500 transition-colors";
 
   return (
     <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
@@ -63,7 +63,7 @@ export default function Login() {
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-blue-400 hover:text-blue-300 text-xs"
+                  className="text-emerald-400 hover:text-emerald-300 text-xs"
                 >
                   Forgot password?
                 </Link>
@@ -88,7 +88,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
+              className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
             >
               {loading ? "Signing in…" : "Sign In"}
             </button>
@@ -98,7 +98,7 @@ export default function Login() {
             Don&apos;t have an account?{" "}
             <Link
               to="/register"
-              className="text-blue-400 hover:text-blue-300 font-medium"
+              className="text-emerald-400 hover:text-emerald-300 font-medium"
             >
               Create one
             </Link>

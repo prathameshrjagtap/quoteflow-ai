@@ -10,8 +10,8 @@ export default function Sidebar() {
   const navClass = ({ isActive }) =>
     `block px-3 py-2 rounded-lg transition-all duration-200 ${
       isActive
-        ? "bg-blue-600 shadow-lg shadow-blue-600/20 text-white font-semibold"
-        : "text-white hover:bg-slate-800 hover:text-blue-400"
+        ? "bg-emerald-600 shadow-lg shadow-emerald-600/20 text-white font-semibold"
+        : "text-slate-300 hover:bg-slate-800 hover:text-emerald-400"
     }`;
 
   const handleSignOut = async () => {

@@ -209,6 +209,7 @@ export async function saveSettings(userId, settings) {
         company_email: settings.companyEmail,
         company_phone: settings.companyPhone,
         gst_number: settings.gstNumber,
+        gst_rate: settings.gstRate,
         address: settings.address,
         logo_base64: settings.logoBase64,
         updated_at: new Date().toISOString(),

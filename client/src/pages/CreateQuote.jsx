@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { useReactToPrint } from "react-to-print";
 import { useAuth } from "../context/AuthContext";
-import { createQuote, upsertCustomer, fetchSettings, } from "../lib/db";
+import { createQuote, upsertCustomer, fetchSettings } from "../lib/db";
+import { normalizeSettings } from "../lib/normalizeSettings";
 import { suggestPrice, generateQuoteSummary } from "../lib/ai";
 import QuotePreview from "../components/quote/QuotePreview";
 
@@ -22,6 +23,7 @@ export default function CreateQuote() {
   const [showPreview, setShowPreview] = useState(false);
   const [generatedQuote, setGeneratedQuote] = useState(null);
   const [businessSettings, setBusinessSettings] = useState(null);
+  const [gstRate, setGstRate] = useState(18); // default until settings load
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   // Prevent duplicate quote creation
@@ -39,13 +41,14 @@ export default function CreateQuote() {
   useEffect(() => {
     async function loadBusinessSettings() {
       try {
-        const settings = await fetchSettings(user.id);
-        setBusinessSettings(settings);
+        const raw = await fetchSettings(user.id);
+        const s = normalizeSettings(raw);
+        setBusinessSettings(s);
+        if (s) setGstRate(s.gstRate);
       } catch (err) {
         console.error("Failed to load business settings:", err);
       }
     }
-
     loadBusinessSettings();
   }, [user.id]);
 
@@ -79,7 +82,7 @@ export default function CreateQuote() {
     (total, item) => total + item.quantity * item.price,
     0
   );
-  const gst = subtotal * 0.18;
+  const gst = subtotal * (gstRate / 100);
   const grandTotal = subtotal + gst;
 
   // ── Validation ────────────────────────────────────────────────────────────
@@ -209,7 +212,7 @@ export default function CreateQuote() {
   };
 
   const inputClass =
-    "bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 transition-colors";
+    "bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500 transition-colors";
 
   const inputErrorClass =
     "bg-slate-950 border border-red-500 rounded-lg px-4 py-3 focus:outline-none focus:border-red-400 transition-colors";
@@ -300,7 +303,7 @@ export default function CreateQuote() {
           <h3 className="text-xl font-semibold">Quote Items</h3>
           <button
             onClick={addItem}
-            className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg"
+            className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg"
           >
             Add Item
           </button>
@@ -464,7 +467,7 @@ export default function CreateQuote() {
             <span>₹{subtotal.toFixed(2)}</span>
           </div>
           <div className="flex justify-between">
-            <span>GST (18%)</span>
+            <span>GST ({gstRate}%)</span>
             <span>₹{gst.toFixed(2)}</span>
           </div>
           <div className="border-t border-slate-700 pt-4 flex justify-between font-bold text-2xl">
@@ -558,7 +561,7 @@ export default function CreateQuote() {
         <>
           <div ref={quoteRef}>
             <QuotePreview
-              businessSettings={businessSettings}
+              settings={businessSettings}
               quoteId={generatedQuote.id}
               quoteNumber={generatedQuote.quote_number}
               createdAt={generatedQuote.created_at}
@@ -578,8 +581,8 @@ export default function CreateQuote() {
         This is NOT inside quoteRef,
         so it will NOT appear in the exported PDF.
     ========================================================== */}
-          <div className="mt-6 rounded-xl border border-blue-800 bg-blue-950/30 p-5">
-            <h3 className="text-lg font-semibold text-blue-300">
+          <div className="mt-6 rounded-xl border border-emerald-800 bg-emerald-950/30 p-5">
+            <h3 className="text-lg font-semibold text-emerald-300">
               ✅ Next Step
             </h3>
 

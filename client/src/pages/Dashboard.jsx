@@ -59,7 +59,7 @@ export default function Dashboard() {
         </div>
 
         <button
-          className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg font-medium"
+          className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg font-medium"
           onClick={() => navigate("/create-quote")}
         >
           Create Quote
@@ -112,7 +112,7 @@ export default function Dashboard() {
 
               <button
                 onClick={() => navigate("/create-quote")}
-                className="mt-6 bg-blue-600 hover:bg-blue-700 px-5 py-3 rounded-lg font-medium transition-colors"
+                className="mt-6 bg-emerald-600 hover:bg-emerald-700 px-5 py-3 rounded-lg font-medium transition-colors"
               >
                 Create Your First Quote
               </button>

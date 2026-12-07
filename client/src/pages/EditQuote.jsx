@@ -1,15 +1,20 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
-import { fetchQuoteById, updateQuote } from "../lib/db";
+import { useAuth } from "../context/AuthContext";
+import { fetchQuoteById, updateQuote, fetchSettings } from "../lib/db";
+import { normalizeSettings } from "../lib/normalizeSettings";
 import QuotePreview from "../components/quote/QuotePreview";
 
 export default function EditQuote() {
   const { id } = useParams();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const quoteRef = useRef(null);
 
   const [original, setOriginal] = useState(null);
+  const [settings, setSettings] = useState(null);
+  const [gstRate, setGstRate] = useState(18);
   const [loadError, setLoadError] = useState("");
   const [loadingQuote, setLoadingQuote] = useState(true);
 
@@ -29,22 +34,34 @@ export default function EditQuote() {
       : "Quotation",
   });
 
-  // Load existing quote
+  // Load existing quote + business settings in parallel
   useEffect(() => {
-    fetchQuoteById(id)
-      .then((quote) => {
+    async function load() {
+      try {
+        const [quote, rawSettings] = await Promise.all([
+          fetchQuoteById(id),
+          fetchSettings(user.id),
+        ]);
+        const s = normalizeSettings(rawSettings);
         setOriginal(quote);
+        setSettings(s);
+        if (s) setGstRate(s.gstRate);
         setCustomerName(quote.customer_name);
         setCustomerEmail(quote.customer_email);
         setCustomerPhone(quote.customer_phone);
-        setItems(quote.items && quote.items.length > 0
-          ? quote.items
-          : [{ itemName: "", quantity: 1, price: 0 }]
+        setItems(
+          quote.items && quote.items.length > 0
+            ? quote.items
+            : [{ itemName: "", quantity: 1, price: 0 }]
         );
-      })
-      .catch(() => setLoadError("Quote not found."))
-      .finally(() => setLoadingQuote(false));
-  }, [id]);
+      } catch {
+        setLoadError("Quote not found.");
+      } finally {
+        setLoadingQuote(false);
+      }
+    }
+    load();
+  }, [id, user.id]);
 
   const addItem = () =>
     setItems([...items, { itemName: "", quantity: 1, price: 0 }]);
@@ -64,7 +81,7 @@ export default function EditQuote() {
     (total, item) => total + item.quantity * item.price,
     0
   );
-  const gst = subtotal * 0.18;
+  const gst = subtotal * (gstRate / 100);
   const grandTotal = subtotal + gst;
 
   const handleSave = async () => {
@@ -101,7 +118,7 @@ export default function EditQuote() {
   };
 
   const inputClass =
-    "bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 transition-colors";
+    "bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500 transition-colors";
 
   if (loadingQuote) {
     return (
@@ -176,7 +193,7 @@ export default function EditQuote() {
           <h3 className="text-xl font-semibold">Quote Items</h3>
           <button
             onClick={addItem}
-            className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg"
+            className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg"
           >
             Add Item
           </button>
@@ -233,7 +250,7 @@ export default function EditQuote() {
             <span>₹{subtotal.toFixed(2)}</span>
           </div>
           <div className="flex justify-between">
-            <span>GST (18%)</span>
+            <span>GST ({gstRate}%)</span>
             <span>₹{gst.toFixed(2)}</span>
           </div>
           <div className="border-t border-slate-700 pt-4 flex justify-between font-bold text-2xl">
@@ -278,6 +295,7 @@ export default function EditQuote() {
         <>
           <div ref={quoteRef}>
             <QuotePreview
+              settings={settings}
               quoteId={savedQuote.id}
               quoteNumber={savedQuote.quote_number}
               createdAt={savedQuote.created_at}

@@ -33,7 +33,7 @@ export default function ForgotPassword() {
   };
 
   const inputClass =
-    "w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 transition-colors";
+    "w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500 transition-colors";
 
   if (sent) {
     return (
@@ -49,7 +49,7 @@ export default function ForgotPassword() {
             Didn&apos;t receive it? Check your spam folder, or{" "}
             <button
               onClick={() => setSent(false)}
-              className="text-blue-400 hover:text-blue-300 underline"
+              className="text-emerald-400 hover:text-emerald-300 underline"
             >
               try again
             </button>
@@ -57,7 +57,7 @@ export default function ForgotPassword() {
           </p>
           <Link
             to="/login"
-            className="inline-block mt-6 text-blue-400 hover:text-blue-300 font-medium"
+            className="inline-block mt-6 text-emerald-400 hover:text-emerald-300 font-medium"
           >
             Back to Sign In
           </Link>
@@ -104,7 +104,7 @@ export default function ForgotPassword() {
             <button
               type="submit"
               disabled={loading || !email.trim()}
-              className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
+              className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
             >
               {loading ? "Sending…" : "Send Reset Link"}
             </button>
@@ -113,7 +113,7 @@ export default function ForgotPassword() {
           <p className="text-center text-slate-400 text-sm mt-6">
             <Link
               to="/login"
-              className="text-blue-400 hover:text-blue-300 font-medium"
+              className="text-emerald-400 hover:text-emerald-300 font-medium"
             >
               ← Back to Sign In
             </Link>

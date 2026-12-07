@@ -71,7 +71,7 @@ export default function Customers() {
 
           <button
             onClick={() => navigate("/create-quote")}
-            className="mt-6 bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-lg font-medium transition-colors"
+            className="mt-6 bg-emerald-600 hover:bg-emerald-700 px-5 py-2 rounded-lg font-medium transition-colors"
           >
             Create Your First Quote
           </button>
@@ -87,7 +87,7 @@ export default function Customers() {
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-blue-600 flex items-center justify-center text-base md:text-lg font-bold shrink-0">
+                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-emerald-600 flex items-center justify-center text-base md:text-lg font-bold shrink-0">
                     {customer.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
