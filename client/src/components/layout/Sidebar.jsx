@@ -36,7 +36,7 @@ export default function Sidebar() {
       </div>
 
       <nav className="space-y-2 flex-1" onClick={close}>
-        <NavLink to="/" className={navClass} end>
+        <NavLink to="/dashboard" className={navClass} end>
           Dashboard
         </NavLink>
         <NavLink to="/create-quote" className={navClass}>

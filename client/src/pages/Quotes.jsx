@@ -1,7 +1,9 @@
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { fetchQuotes, updateQuoteStatus, deleteQuote } from "../lib/db";
+import { fetchQuotes, updateQuoteStatus, deleteQuote, fetchSettings } from "../lib/db";
+import { normalizeSettings } from "../lib/normalizeSettings";
+import { quoteSummary, whatsappUrl, copyText } from "../lib/share";
 
 const STATUS_OPTIONS = ["All", "Draft", "Sent", "Approved", "Paid"];
 
@@ -21,6 +23,8 @@ export default function Quotes() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [dateFilter, setDateFilter] = useState("all");
+  const [companyName, setCompanyName] = useState("");
+  const [copiedId, setCopiedId] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -33,6 +37,12 @@ export default function Quotes() {
       setLoading(true);
       const data = await fetchQuotes(user.id);
       setQuotes(data);
+      try {
+        const s = await fetchSettings(user.id);
+        setCompanyName(normalizeSettings(s)?.companyName || "");
+      } catch {
+        // company name is optional for share messages
+      }
     } catch (err) {
       setError("Failed to load quotes.");
       console.error(err);
@@ -275,6 +285,29 @@ export default function Quotes() {
                   <option value="Approved">Approved</option>
                   <option value="Paid">Paid</option>
                 </select>
+                <a
+                  href={whatsappUrl(
+                    quote.customer_phone,
+                    quoteSummary(quote, companyName)
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="bg-green-600 hover:bg-green-700 transition-colors px-4 py-2 rounded-lg text-sm"
+                >
+                  WhatsApp
+                </a>
+                <button
+                  onClick={async () => {
+                    const ok = await copyText(quoteSummary(quote, companyName));
+                    if (ok) {
+                      setCopiedId(quote.id);
+                      setTimeout(() => setCopiedId(null), 2000);
+                    }
+                  }}
+                  className="bg-slate-700 hover:bg-slate-600 transition-colors px-4 py-2 rounded-lg text-sm"
+                >
+                  {copiedId === quote.id ? "Copied ✓" : "Copy"}
+                </button>
                 <button
                   onClick={() => handleDelete(quote.id)}
                   className="bg-red-600 hover:bg-red-700 transition-colors px-4 py-2 rounded-lg text-sm"

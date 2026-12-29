@@ -5,6 +5,7 @@ import { fetchQuoteById, fetchSettings } from "../lib/db";
 import { useAuth } from "../context/AuthContext";
 import QuotePreview from "../components/quote/QuotePreview";
 import { normalizeSettings } from "../lib/normalizeSettings";
+import { quoteSummary, whatsappUrl, copyText } from "../lib/share";
 
 export default function QuoteDetails() {
   const { id } = useParams();
@@ -16,6 +17,7 @@ export default function QuoteDetails() {
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -86,6 +88,29 @@ export default function QuoteDetails() {
             className="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg text-sm"
           >
             Download PDF
+          </button>
+          <a
+            href={whatsappUrl(
+              quote.customer_phone,
+              quoteSummary(quote, settings?.companyName)
+            )}
+            target="_blank"
+            rel="noreferrer"
+            className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg text-sm"
+          >
+            WhatsApp par bhejo
+          </a>
+          <button
+            onClick={async () => {
+              const ok = await copyText(
+                quoteSummary(quote, settings?.companyName)
+              );
+              setCopied(ok);
+              setTimeout(() => setCopied(false), 2000);
+            }}
+            className="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg text-sm"
+          >
+            {copied ? "Copied ✓" : "Copy summary"}
           </button>
           <button
             onClick={() => navigate("/quotes")}
