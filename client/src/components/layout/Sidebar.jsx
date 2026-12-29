@@ -1,11 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { fetchPlan } from "../../lib/db";
 
 export default function Sidebar() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [planInfo, setPlanInfo] = useState(null);
+
+  useEffect(() => {
+    if (!user) return;
+    fetchPlan(user.id).then(setPlanInfo).catch(() => {});
+  }, [user]);
 
   const navClass = ({ isActive }) =>
     `block px-3 py-2 rounded-lg transition-all duration-200 ${
@@ -55,6 +62,24 @@ export default function Sidebar() {
 
       {user && (
         <div className="mt-6 pt-6 border-t border-slate-800">
+          {planInfo && (
+            <div className="mb-3">
+              <span
+                className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${
+                  planInfo.isPro
+                    ? "bg-emerald-600 text-white"
+                    : "bg-slate-800 text-slate-300"
+                }`}
+              >
+                {planInfo.isPro ? "PRO plan" : "Free plan"}
+              </span>
+              {!planInfo.isPro && (
+                <p className="text-slate-400 text-xs mt-2">
+                  Is mahine: {planInfo.usedThisMonth}/{planInfo.limit} quotations
+                </p>
+              )}
+            </div>
+          )}
           <p
             className="text-slate-400 text-xs truncate mb-3"
             title={user.email}

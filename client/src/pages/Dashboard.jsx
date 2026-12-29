@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { fetchQuotes, fetchCustomers } from "../lib/db";
+import { fetchQuotes, fetchCustomers, fetchPlan } from "../lib/db";
 import StatsCard from "../components/dashboard/StatsCard";
 
 export default function Dashboard() {
@@ -13,14 +13,17 @@ export default function Dashboard() {
   const [paidRevenue, setPaidRevenue] = useState(0);
   const [pipeline, setPipeline] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [planInfo, setPlanInfo] = useState(null);
 
   useEffect(() => {
     async function loadStats() {
       try {
-        const [quotes, customers] = await Promise.all([
+        const [quotes, customers, plan] = await Promise.all([
           fetchQuotes(user.id),
           fetchCustomers(user.id),
+          fetchPlan(user.id).catch(() => null),
         ]);
+        setPlanInfo(plan);
 
         setTotalQuotes(quotes.length);
         setTotalCustomers(customers.length);
@@ -65,6 +68,35 @@ export default function Dashboard() {
           Create Quote
         </button>
       </div>
+
+      {planInfo && !planInfo.isPro && (
+        <div className="mb-6 rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-300">
+            Free plan — is mahine{" "}
+            <strong>
+              {planInfo.usedThisMonth}/{planInfo.limit}
+            </strong>{" "}
+            quotations use hue.
+            {planInfo.limitReached &&
+              " Limit pure ho gayi hai, naya quotation agle mahine ya Pro par banega."}
+          </p>
+          <button
+            className="bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-sm font-medium"
+            onClick={() => navigate("/pricing")}
+          >
+            Pro dekho — ₹399/month
+          </button>
+        </div>
+      )}
+      {planInfo?.isPro && (
+        <div className="mb-6 rounded-lg border border-emerald-900 bg-emerald-950 px-4 py-3">
+          <p className="text-sm text-emerald-200">
+            PRO plan active hai — unlimited quotations.
+            {planInfo.proUntil &&
+              ` Renewal date: ${new Date(planInfo.proUntil).toLocaleDateString("en-IN")}.`}
+          </p>
+        </div>
+      )}
 
       {loading ? (
         <div className="flex items-center justify-center h-40">

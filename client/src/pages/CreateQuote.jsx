@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useReactToPrint } from "react-to-print";
 import { useAuth } from "../context/AuthContext";
-import { createQuote, upsertCustomer, fetchSettings } from "../lib/db";
+import { createQuote, upsertCustomer, fetchSettings, fetchPlan } from "../lib/db";
 import { normalizeSettings } from "../lib/normalizeSettings";
 import { suggestPrice, generateQuoteSummary } from "../lib/ai";
 import QuotePreview from "../components/quote/QuotePreview";
@@ -29,6 +29,7 @@ export default function CreateQuote() {
   const [saveError, setSaveError] = useState("");
   // Prevent duplicate quote creation
   const [quoteGenerated, setQuoteGenerated] = useState(false);
+  const [planInfo, setPlanInfo] = useState(null);
 
   // AI state
   const [aiSummary, setAiSummary] = useState("");
@@ -53,6 +54,7 @@ export default function CreateQuote() {
       }
     }
     loadBusinessSettings();
+    fetchPlan(user.id).then(setPlanInfo).catch(() => {});
   }, [user.id]);
 
   const handlePrint = useReactToPrint({
@@ -233,7 +235,14 @@ export default function CreateQuote() {
       setQuoteGenerated(true);
 
     } catch (err) {
-      setSaveError(err.message || "Failed to save quote. Please try again.");
+      if (String(err.message || "").includes("FREE_LIMIT_REACHED")) {
+        setSaveError(
+          "Free plan me is mahine ke 5 quotations pure ho gaye hain. Pro plan (₹399/month) ke liye WhatsApp karein, ya agle mahine phir try karein."
+        );
+        fetchPlan(user.id).then(setPlanInfo).catch(() => {});
+      } else {
+        setSaveError(err.message || "Failed to save quote. Please try again.");
+      }
       console.error(err);
     } finally {
       setSaving(false);
@@ -250,6 +259,30 @@ export default function CreateQuote() {
     <div className="max-w-5xl pb-24">
       <h2 className="text-3xl font-bold">Create Quote</h2>
       <p className="text-slate-400 mt-2 mb-8">Generate professional quotations.</p>
+
+      {planInfo?.limitReached && (
+        <div className="mb-8 rounded-xl border border-amber-800 bg-amber-950 px-5 py-4">
+          <h3 className="font-semibold text-amber-200">
+            Is mahine ki free limit pure ho gayi hai ({planInfo.usedThisMonth}/
+            {planInfo.limit})
+          </h3>
+          <p className="text-sm text-amber-100/80 mt-1">
+            Naya quotation agle mahine banega, ya Pro plan par abhi unlimited
+            quotations shuru karein — ₹399/month, UPI se.
+          </p>
+          <a
+            className="inline-block mt-3 bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg font-medium text-white"
+            href={`https://wa.me/918600540393?text=${encodeURIComponent(
+              "Namaste, mujhe QuoteFlow Pro activate karna hai. Mera registered email: " +
+                (user?.email || "")
+            )}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            WhatsApp par Pro activate karo
+          </a>
+        </div>
+      )}
 
       {/* Customer Information */}
       <div className="bg-slate-900 p-6 rounded-xl border border-slate-800">
@@ -610,10 +643,10 @@ export default function CreateQuote() {
       <div className="mt-6 flex items-center gap-4">
         <button
           onClick={generateQuote}
-          disabled={saving || quoteGenerated}
+          disabled={saving || quoteGenerated || planInfo?.limitReached}
           className="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-not-allowed px-6 py-3 rounded-lg font-semibold transition-colors"
         >
-          {saving ? "Saving…" : quoteGenerated ? "Quote Generated" : "Generate Quote"}
+          {saving ? "Saving…" : quoteGenerated ? "Quote Generated" : planInfo?.limitReached ? "Free limit pure" : "Generate Quote"}
         </button>
         {saveError && (
           <p className="text-red-400 text-sm">{saveError}</p>

@@ -238,3 +238,44 @@ export async function saveSettings(userId, settings) {
 
   if (error) throw error;
 }
+
+// ─── PLAN (Free / Pro) ───────────────────────────────────────────────────────
+
+export const FREE_MONTHLY_LIMIT = 5;
+
+function istMonthStartISO() {
+  // Midnight on the 1st of the current month in Asia/Kolkata (UTC+5:30).
+  const now = new Date();
+  const ist = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
+  const startUtcMs =
+    Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), 1) - 5.5 * 60 * 60 * 1000;
+  return new Date(startUtcMs).toISOString();
+}
+
+export async function fetchPlan(userId) {
+  const [{ data: sub }, { count }] = await Promise.all([
+    supabase
+      .from("subscriptions")
+      .select("plan, pro_until")
+      .eq("user_id", userId)
+      .maybeSingle(),
+    supabase
+      .from("quotes")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .gte("created_at", istMonthStartISO()),
+  ]);
+
+  const isPro =
+    sub?.plan === "pro" &&
+    (!sub.pro_until || new Date(sub.pro_until) > new Date());
+
+  return {
+    plan: isPro ? "pro" : "free",
+    isPro,
+    proUntil: sub?.pro_until ?? null,
+    usedThisMonth: count ?? 0,
+    limit: FREE_MONTHLY_LIMIT,
+    limitReached: !isPro && (count ?? 0) >= FREE_MONTHLY_LIMIT,
+  };
+}
