@@ -42,7 +42,22 @@ export default function PublicLayout({ children }) {
 
       <footer className="border-t border-slate-800">
         <div className="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
-          <p>QuoteFlow AI — professional quotations for Indian businesses.</p>
+          <div>
+            <p>QuoteFlow AI — professional quotations for Indian businesses.</p>
+            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+              <a
+                href={`https://wa.me/918600540393?text=${encodeURIComponent("Namaste, QuoteFlow ke baare me jaankari chahiye.")}`}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-white"
+              >
+                WhatsApp: +91 86005 40393
+              </a>
+              <a href="mailto:rezynetech@gmail.com" className="hover:text-white">
+                rezynetech@gmail.com
+              </a>
+            </p>
+          </div>
           <nav className="flex gap-5">
             <Link to="/pricing" className="hover:text-white">Pricing</Link>
             <Link to="/privacy" className="hover:text-white">Privacy</Link>

@@ -1,6 +1,11 @@
 import { Link } from "react-router-dom";
 import PublicLayout from "../components/layout/PublicLayout";
 
+const WHATSAPP_PRO = `https://wa.me/918600540393?text=${encodeURIComponent(
+  "Namaste, mujhe QuoteFlow Pro activate karna hai. Mera registered email: "
+)}`;
+const CONTACT_EMAIL = "rezynetech@gmail.com";
+
 const FREE = [
   "Har mahine 5 quotations",
   "GST calculation",
@@ -76,14 +81,31 @@ export default function Pricing() {
             features={PRO}
             highlighted
             cta={
-              <p className="text-sm text-slate-300 bg-slate-950 border border-slate-800 rounded-lg p-4">
-                Pro activate karne ke liye UPI payment karein aur humein
-                message karein — hum aapka account turant Pro kar denge.
-                <br />
-                <span className="text-slate-400">
-                  Saal bhar ka plan: ₹2,999/year (2 mahine free ke barabar).
-                </span>
-              </p>
+              <div className="space-y-3">
+                <a
+                  href={WHATSAPP_PRO}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block text-center bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-lg font-semibold"
+                >
+                  WhatsApp par Pro activate karo
+                </a>
+                <p className="text-sm text-slate-300 bg-slate-950 border border-slate-800 rounded-lg p-4">
+                  UPI payment ke baad WhatsApp par apna registered email
+                  bhej dein — hum aapka account turant Pro kar denge.
+                  <br />
+                  <span className="text-slate-400">
+                    Saal bhar ka plan: ₹2,999/year (2 mahine free ke
+                    barabar). Email:{" "}
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("QuoteFlow Pro activation")}`}
+                      className="text-emerald-400 hover:text-emerald-300"
+                    >
+                      {CONTACT_EMAIL}
+                    </a>
+                  </span>
+                </p>
+              </div>
             }
           />
         </div>
