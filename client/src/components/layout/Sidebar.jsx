@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { fetchPlan } from "../../lib/db";
+import { fetchPlan, isOwner } from "../../lib/db";
 
 export default function Sidebar() {
   const { user, signOut } = useAuth();
@@ -58,6 +58,11 @@ export default function Sidebar() {
         <NavLink to="/settings" className={navClass}>
           Settings
         </NavLink>
+        {isOwner(user) && (
+          <NavLink to="/admin" className={navClass}>
+            Admin
+          </NavLink>
+        )}
       </nav>
 
       {user && (

@@ -279,3 +279,36 @@ export async function fetchPlan(userId) {
     limitReached: !isPro && (count ?? 0) >= FREE_MONTHLY_LIMIT,
   };
 }
+
+// ─── ADMIN (owner only) ──────────────────────────────────────────────────────
+// Real security is in the database: each admin_* RPC checks the caller's
+// JWT email is the owner and raises otherwise. Hiding the UI is only UX.
+
+export const OWNER_EMAIL = "prathameshjagtap07@gmail.com";
+
+export function isOwner(user) {
+  return user?.email?.toLowerCase() === OWNER_EMAIL;
+}
+
+export async function adminListUsers() {
+  const { data, error } = await supabase.rpc("admin_list_users");
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function adminActivatePro(email, months) {
+  const { data, error } = await supabase.rpc("admin_activate_pro", {
+    p_email: email,
+    p_months: months,
+  });
+  if (error) throw error;
+  return data?.[0] ?? null;
+}
+
+export async function adminRevokePro(email) {
+  const { data, error } = await supabase.rpc("admin_revoke_pro", {
+    p_email: email,
+  });
+  if (error) throw error;
+  return data?.[0] ?? null;
+}

@@ -1,0 +1,464 @@
+diff --git a/client/src/App.jsx b/client/src/App.jsx
+index bb7bca5..80d1021 100644
+--- a/client/src/App.jsx
++++ b/client/src/App.jsx
+@@ -16,6 +16,7 @@ import EditQuote from "./pages/EditQuote";
+ import Customers from "./pages/Customers";
+ import CustomerDetails from "./pages/CustomerDetails";
+ import Settings from "./pages/Settings";
++import Admin from "./pages/Admin";
+ import Login from "./pages/Login";
+ import Register from "./pages/Register";
+ import ForgotPassword from "./pages/ForgotPassword";
+@@ -77,6 +78,7 @@ export default function App() {
+             <Route path="/customers" element={<Customers />} />
+             <Route path="/customers/:id" element={<CustomerDetails />} />
+             <Route path="/settings" element={<Settings />} />
++            <Route path="/admin" element={<Admin />} />
+           </Route>
+ 
+           <Route path="*" element={<NotFound />} />
+diff --git a/client/src/components/layout/Sidebar.jsx b/client/src/components/layout/Sidebar.jsx
+index 30e16a9..46d5c55 100644
+--- a/client/src/components/layout/Sidebar.jsx
++++ b/client/src/components/layout/Sidebar.jsx
+@@ -1,7 +1,7 @@
+ import { useEffect, useState } from "react";
+ import { NavLink, useNavigate } from "react-router-dom";
+ import { useAuth } from "../../context/AuthContext";
+-import { fetchPlan } from "../../lib/db";
++import { fetchPlan, isOwner } from "../../lib/db";
+ 
+ export default function Sidebar() {
+   const { user, signOut } = useAuth();
+@@ -58,6 +58,11 @@ export default function Sidebar() {
+         <NavLink to="/settings" className={navClass}>
+           Settings
+         </NavLink>
++        {isOwner(user) && (
++          <NavLink to="/admin" className={navClass}>
++            Admin
++          </NavLink>
++        )}
+       </nav>
+ 
+       {user && (
+diff --git a/client/src/lib/db.js b/client/src/lib/db.js
+index db09388..280553c 100644
+--- a/client/src/lib/db.js
++++ b/client/src/lib/db.js
+@@ -279,3 +279,36 @@ export async function fetchPlan(userId) {
+     limitReached: !isPro && (count ?? 0) >= FREE_MONTHLY_LIMIT,
+   };
+ }
++
++// ─── ADMIN (owner only) ──────────────────────────────────────────────────────
++// Real security is in the database: each admin_* RPC checks the caller's
++// JWT email is the owner and raises otherwise. Hiding the UI is only UX.
++
++export const OWNER_EMAIL = "prathameshjagtap07@gmail.com";
++
++export function isOwner(user) {
++  return user?.email?.toLowerCase() === OWNER_EMAIL;
++}
++
++export async function adminListUsers() {
++  const { data, error } = await supabase.rpc("admin_list_users");
++  if (error) throw error;
++  return data ?? [];
++}
++
++export async function adminActivatePro(email, months) {
++  const { data, error } = await supabase.rpc("admin_activate_pro", {
++    p_email: email,
++    p_months: months,
++  });
++  if (error) throw error;
++  return data?.[0] ?? null;
++}
++
++export async function adminRevokePro(email) {
++  const { data, error } = await supabase.rpc("admin_revoke_pro", {
++    p_email: email,
++  });
++  if (error) throw error;
++  return data?.[0] ?? null;
++}
+diff --git a/client/src/pages/Admin.jsx b/client/src/pages/Admin.jsx
+new file mode 100644
+index 0000000..e38211b
+--- /dev/null
++++ b/client/src/pages/Admin.jsx
+@@ -0,0 +1,226 @@
++import { useEffect, useMemo, useState } from "react";
++import { Navigate } from "react-router-dom";
++import { useAuth } from "../context/AuthContext";
++import {
++  isOwner,
++  adminListUsers,
++  adminActivatePro,
++  adminRevokePro,
++} from "../lib/db";
++
++function formatDate(value) {
++  if (!value) return "—";
++  return new Date(value).toLocaleDateString("en-IN", {
++    day: "numeric",
++    month: "short",
++    year: "numeric",
++  });
++}
++
++export default function Admin() {
++  const { user } = useAuth();
++  const [users, setUsers] = useState([]);
++  const [loading, setLoading] = useState(true);
++  const [search, setSearch] = useState("");
++  const [message, setMessage] = useState(null); // { type: "success" | "error", text }
++  const [busyKey, setBusyKey] = useState(null); // `${email}:${action}`
++
++  const load = async () => {
++    setLoading(true);
++    try {
++      setUsers(await adminListUsers());
++    } catch (err) {
++      setMessage({
++        type: "error",
++        text: `Users load nahi hue: ${err.message}`,
++      });
++    } finally {
++      setLoading(false);
++    }
++  };
++
++  useEffect(() => {
++    if (isOwner(user)) load();
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [user]);
++
++  const filtered = useMemo(() => {
++    const q = search.trim().toLowerCase();
++    if (!q) return users;
++    return users.filter((u) => u.email?.toLowerCase().includes(q));
++  }, [users, search]);
++
++  // UI gate only — the database RPCs enforce owner-only access.
++  if (!isOwner(user)) {
++    return <Navigate to="/dashboard" replace />;
++  }
++
++  const runAction = async (email, action, confirmText, fn, successText) => {
++    if (!window.confirm(confirmText)) return;
++    setBusyKey(`${email}:${action}`);
++    setMessage(null);
++    try {
++      const result = await fn();
++      setMessage({
++        type: "success",
++        text: successText(result),
++      });
++      await load();
++    } catch (err) {
++      setMessage({ type: "error", text: err.message });
++    } finally {
++      setBusyKey(null);
++    }
++  };
++
++  const activate = (u, months) =>
++    runAction(
++      u.email,
++      `activate-${months}`,
++      `${u.email} ko ${months === 12 ? "1 year" : "1 month"} Pro kar dein?`,
++      () => adminActivatePro(u.email, months),
++      (r) =>
++        `${u.email} Pro ho gaya${r?.pro_until ? `, ${formatDate(r.pro_until)} tak` : ""}.`
++    );
++
++  const revoke = (u) =>
++    runAction(
++      u.email,
++      "revoke",
++      `${u.email} ka Pro band karke Free kar dein?`,
++      () => adminRevokePro(u.email),
++      () => `${u.email} ab Free plan par hai.`
++    );
++
++  const actionBtn =
++    "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap";
++
++  return (
++    <div className="max-w-6xl mx-auto">
++      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
++        <h1 className="text-2xl font-bold">Admin Panel</h1>
++        <button
++          onClick={load}
++          disabled={loading}
++          className="px-3 py-1.5 rounded-lg text-sm bg-slate-800 hover:bg-slate-700 transition-colors disabled:opacity-50"
++        >
++          Refresh
++        </button>
++      </div>
++      <p className="text-slate-400 text-sm mb-6">
++        Payment milne par customer ko yahan se Pro karo — SQL chalane ki
++        zarurat nahi. Total users: {users.length}
++      </p>
++
++      {message && (
++        <div
++          className={`mb-4 px-4 py-3 rounded-lg text-sm ${
++            message.type === "success"
++              ? "bg-emerald-600/15 text-emerald-300 border border-emerald-600/40"
++              : "bg-red-600/15 text-red-300 border border-red-600/40"
++          }`}
++        >
++          {message.text}
++        </div>
++      )}
++
++      <input
++        type="search"
++        value={search}
++        onChange={(e) => setSearch(e.target.value)}
++        placeholder="Email se search karo…"
++        className="w-full mb-4 px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-600"
++      />
++
++      {loading ? (
++        <div className="flex justify-center py-16">
++          <div className="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin" />
++        </div>
++      ) : filtered.length === 0 ? (
++        <p className="text-slate-400 text-sm py-10 text-center">
++          {search ? "Is search se koi user nahi mila." : "Abhi koi user nahi hai."}
++        </p>
++      ) : (
++        <div className="overflow-x-auto rounded-xl border border-slate-800">
++          <table className="w-full text-sm">
++            <thead>
++              <tr className="bg-slate-900 text-left text-slate-400">
++                <th className="px-4 py-3 font-medium">Email</th>
++                <th className="px-4 py-3 font-medium">Plan</th>
++                <th className="px-4 py-3 font-medium">Pro till</th>
++                <th className="px-4 py-3 font-medium">Quotes (is mahine)</th>
++                <th className="px-4 py-3 font-medium">Joined</th>
++                <th className="px-4 py-3 font-medium">Actions</th>
++              </tr>
++            </thead>
++            <tbody>
++              {filtered.map((u) => {
++                const busy = busyKey?.startsWith(`${u.email}:`);
++                return (
++                  <tr
++                    key={u.email}
++                    className="border-t border-slate-800 bg-slate-950 hover:bg-slate-900/60"
++                  >
++                    <td className="px-4 py-3 break-all">{u.email}</td>
++                    <td className="px-4 py-3">
++                      <span
++                        className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${
++                          u.plan === "pro"
++                            ? "bg-emerald-600 text-white"
++                            : "bg-slate-800 text-slate-300"
++                        }`}
++                      >
++                        {u.plan === "pro" ? "PRO" : "Free"}
++                      </span>
++                    </td>
++                    <td className="px-4 py-3 text-slate-300">
++                      {u.plan === "pro" ? formatDate(u.pro_until) : "—"}
++                    </td>
++                    <td className="px-4 py-3 text-slate-300">
++                      {u.quotes_this_month}
++                      {u.plan !== "pro" ? " / 5" : ""}
++                    </td>
++                    <td className="px-4 py-3 text-slate-400">
++                      {formatDate(u.created_at)}
++                    </td>
++                    <td className="px-4 py-3">
++                      <div className="flex gap-2">
++                        <button
++                          disabled={busy}
++                          onClick={() => activate(u, 1)}
++                          className={`${actionBtn} bg-emerald-600 hover:bg-emerald-500 text-white`}
++                        >
++                          {busyKey === `${u.email}:activate-1`
++                            ? "…"
++                            : "+1 Month"}
++                        </button>
++                        <button
++                          disabled={busy}
++                          onClick={() => activate(u, 12)}
++                          className={`${actionBtn} bg-emerald-800 hover:bg-emerald-700 text-emerald-100`}
++                        >
++                          {busyKey === `${u.email}:activate-12`
++                            ? "…"
++                            : "+1 Year"}
++                        </button>
++                        {u.plan === "pro" && (
++                          <button
++                            disabled={busy}
++                            onClick={() => revoke(u)}
++                            className={`${actionBtn} bg-slate-800 hover:bg-red-900 text-red-300`}
++                          >
++                            {busyKey === `${u.email}:revoke` ? "…" : "Revoke"}
++                          </button>
++                        )}
++                      </div>
++                    </td>
++                  </tr>
++                );
++              })}
++            </tbody>
++          </table>
++        </div>
++      )}
++    </div>
++  );
++}
+diff --git a/supabase_schema.sql b/supabase_schema.sql
+index 40637a5..23f2cf2 100644
+--- a/supabase_schema.sql
++++ b/supabase_schema.sql
+@@ -130,3 +130,141 @@ drop trigger if exists quotes_free_limit on public.quotes;
+ create trigger quotes_free_limit
+   before insert on public.quotes
+   for each row execute function public.enforce_free_quote_limit();
++
++-- ============================================================
++-- ADMIN PANEL (batch 7)
++-- Owner-only RPCs. SECURITY DEFINER so they can read auth.users and
++-- write subscriptions (clients have no write policy), but EVERY
++-- function first checks the caller's JWT email is the owner.
++-- Non-owners get an exception even if they call the RPC directly.
++-- ============================================================
++
++create or replace function public.admin_list_users()
++returns table (
++  email text,
++  plan text,
++  pro_until timestamptz,
++  quotes_this_month bigint,
++  created_at timestamptz
++)
++language plpgsql
++security definer
++set search_path = public
++as $$
++begin
++  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'prathameshjagtap07@gmail.com' then
++    raise exception 'ADMIN_ONLY: Ye sirf admin ke liye hai.' using errcode = '42501';
++  end if;
++
++  return query
++  select
++    u.email::text,
++    case
++      when s.plan = 'pro' and (s.pro_until is null or s.pro_until > now())
++        then 'pro'
++      else 'free'
++    end,
++    s.pro_until,
++    coalesce(q.cnt, 0),
++    u.created_at
++  from auth.users u
++  left join public.subscriptions s on s.user_id = u.id
++  left join lateral (
++    select count(*) as cnt
++    from public.quotes
++    where user_id = u.id
++      and created_at >= (date_trunc('month', now() at time zone 'Asia/Kolkata')
++                         at time zone 'Asia/Kolkata')
++  ) q on true
++  order by u.created_at desc;
++end;
++$$;
++
++create or replace function public.admin_activate_pro(p_email text, p_months integer)
++returns table (email text, plan text, pro_until timestamptz)
++language plpgsql
++security definer
++set search_path = public
++as $$
++declare
++  target_id uuid;
++  target_email text;
++begin
++  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'prathameshjagtap07@gmail.com' then
++    raise exception 'ADMIN_ONLY: Ye sirf admin ke liye hai.' using errcode = '42501';
++  end if;
++
++  if p_months is null or p_months < 1 or p_months > 120 then
++    raise exception 'INVALID_MONTHS: Months 1 se 120 ke beech hona chahiye.';
++  end if;
++
++  select u.id, u.email into target_id, target_email
++  from auth.users u
++  where lower(u.email) = lower(trim(p_email));
++
++  if target_id is null then
++    raise exception 'USER_NOT_FOUND: Is email se koi user nahi mila: %', p_email;
++  end if;
++
++  -- Extend from current pro_until if still active, else from now,
++  -- so renewing early never wastes paid days.
++  insert into public.subscriptions (user_id, plan, pro_until, updated_at)
++  values (target_id, 'pro', now() + make_interval(months => p_months), now())
++  on conflict (user_id) do update
++    set plan = 'pro',
++        pro_until = greatest(
++                      coalesce(public.subscriptions.pro_until, now()), now()
++                    ) + make_interval(months => p_months),
++        updated_at = now();
++
++  return query
++  select target_email, s.plan, s.pro_until
++  from public.subscriptions s
++  where s.user_id = target_id;
++end;
++$$;
++
++create or replace function public.admin_revoke_pro(p_email text)
++returns table (email text, plan text, pro_until timestamptz)
++language plpgsql
++security definer
++set search_path = public
++as $$
++declare
++  target_id uuid;
++  target_email text;
++begin
++  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'prathameshjagtap07@gmail.com' then
++    raise exception 'ADMIN_ONLY: Ye sirf admin ke liye hai.' using errcode = '42501';
++  end if;
++
++  select u.id, u.email into target_id, target_email
++  from auth.users u
++  where lower(u.email) = lower(trim(p_email));
++
++  if target_id is null then
++    raise exception 'USER_NOT_FOUND: Is email se koi user nahi mila: %', p_email;
++  end if;
++
++  insert into public.subscriptions (user_id, plan, pro_until, updated_at)
++  values (target_id, 'free', null, now())
++  on conflict (user_id) do update
++    set plan = 'free',
++        pro_until = null,
++        updated_at = now();
++
++  return query
++  select target_email, s.plan, s.pro_until
++  from public.subscriptions s
++  where s.user_id = target_id;
++end;
++$$;
++
++-- Only signed-in users may even call these; the owner check inside
++-- each function is the real gate. Never grant to anon/public.
++revoke all on function public.admin_list_users() from public, anon;
++revoke all on function public.admin_activate_pro(text, integer) from public, anon;
++revoke all on function public.admin_revoke_pro(text) from public, anon;
++grant execute on function public.admin_list_users() to authenticated;
++grant execute on function public.admin_activate_pro(text, integer) to authenticated;
++grant execute on function public.admin_revoke_pro(text) to authenticated;

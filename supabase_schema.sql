@@ -130,3 +130,141 @@ drop trigger if exists quotes_free_limit on public.quotes;
 create trigger quotes_free_limit
   before insert on public.quotes
   for each row execute function public.enforce_free_quote_limit();
+
+-- ============================================================
+-- ADMIN PANEL (batch 7)
+-- Owner-only RPCs. SECURITY DEFINER so they can read auth.users and
+-- write subscriptions (clients have no write policy), but EVERY
+-- function first checks the caller's JWT email is the owner.
+-- Non-owners get an exception even if they call the RPC directly.
+-- ============================================================
+
+create or replace function public.admin_list_users()
+returns table (
+  email text,
+  plan text,
+  pro_until timestamptz,
+  quotes_this_month bigint,
+  created_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'prathameshjagtap07@gmail.com' then
+    raise exception 'ADMIN_ONLY: Ye sirf admin ke liye hai.' using errcode = '42501';
+  end if;
+
+  return query
+  select
+    u.email::text,
+    case
+      when s.plan = 'pro' and (s.pro_until is null or s.pro_until > now())
+        then 'pro'
+      else 'free'
+    end,
+    s.pro_until,
+    coalesce(q.cnt, 0),
+    u.created_at
+  from auth.users u
+  left join public.subscriptions s on s.user_id = u.id
+  left join lateral (
+    select count(*) as cnt
+    from public.quotes
+    where user_id = u.id
+      and created_at >= (date_trunc('month', now() at time zone 'Asia/Kolkata')
+                         at time zone 'Asia/Kolkata')
+  ) q on true
+  order by u.created_at desc;
+end;
+$$;
+
+create or replace function public.admin_activate_pro(p_email text, p_months integer)
+returns table (email text, plan text, pro_until timestamptz)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  target_id uuid;
+  target_email text;
+begin
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'prathameshjagtap07@gmail.com' then
+    raise exception 'ADMIN_ONLY: Ye sirf admin ke liye hai.' using errcode = '42501';
+  end if;
+
+  if p_months is null or p_months < 1 or p_months > 120 then
+    raise exception 'INVALID_MONTHS: Months 1 se 120 ke beech hona chahiye.';
+  end if;
+
+  select u.id, u.email into target_id, target_email
+  from auth.users u
+  where lower(u.email) = lower(trim(p_email));
+
+  if target_id is null then
+    raise exception 'USER_NOT_FOUND: Is email se koi user nahi mila: %', p_email;
+  end if;
+
+  -- Extend from current pro_until if still active, else from now,
+  -- so renewing early never wastes paid days.
+  insert into public.subscriptions (user_id, plan, pro_until, updated_at)
+  values (target_id, 'pro', now() + make_interval(months => p_months), now())
+  on conflict (user_id) do update
+    set plan = 'pro',
+        pro_until = greatest(
+                      coalesce(public.subscriptions.pro_until, now()), now()
+                    ) + make_interval(months => p_months),
+        updated_at = now();
+
+  return query
+  select target_email, s.plan, s.pro_until
+  from public.subscriptions s
+  where s.user_id = target_id;
+end;
+$$;
+
+create or replace function public.admin_revoke_pro(p_email text)
+returns table (email text, plan text, pro_until timestamptz)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  target_id uuid;
+  target_email text;
+begin
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'prathameshjagtap07@gmail.com' then
+    raise exception 'ADMIN_ONLY: Ye sirf admin ke liye hai.' using errcode = '42501';
+  end if;
+
+  select u.id, u.email into target_id, target_email
+  from auth.users u
+  where lower(u.email) = lower(trim(p_email));
+
+  if target_id is null then
+    raise exception 'USER_NOT_FOUND: Is email se koi user nahi mila: %', p_email;
+  end if;
+
+  insert into public.subscriptions (user_id, plan, pro_until, updated_at)
+  values (target_id, 'free', null, now())
+  on conflict (user_id) do update
+    set plan = 'free',
+        pro_until = null,
+        updated_at = now();
+
+  return query
+  select target_email, s.plan, s.pro_until
+  from public.subscriptions s
+  where s.user_id = target_id;
+end;
+$$;
+
+-- Only signed-in users may even call these; the owner check inside
+-- each function is the real gate. Never grant to anon/public.
+revoke all on function public.admin_list_users() from public, anon;
+revoke all on function public.admin_activate_pro(text, integer) from public, anon;
+revoke all on function public.admin_revoke_pro(text) from public, anon;
+grant execute on function public.admin_list_users() to authenticated;
+grant execute on function public.admin_activate_pro(text, integer) to authenticated;
+grant execute on function public.admin_revoke_pro(text) to authenticated;
