@@ -15,8 +15,9 @@ create table if not exists public.quotes (
   subtotal    numeric(12,2) not null default 0,
   gst         numeric(12,2) not null default 0,
   grand_total numeric(12,2) not null default 0,
-  status      text not null default 'Draft',
-  created_at  timestamptz not null default now()
+  status      text not null default 'Draft' check (status in ('Draft', 'Sent', 'Approved', 'Paid')),
+  created_at  timestamptz not null default now(),
+  unique (user_id, quote_number)
 );
 
 alter table public.quotes enable row level security;
@@ -57,6 +58,7 @@ create table if not exists public.settings (
   gst_number    text not null default '',
   address       text not null default '',
   logo_base64   text not null default '',
+  gst_rate      numeric(5,2) not null default 18,
   updated_at    timestamptz not null default now()
 );
 

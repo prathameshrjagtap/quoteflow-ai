@@ -4,6 +4,7 @@ import { useReactToPrint } from "react-to-print";
 import { fetchQuoteById, fetchSettings } from "../lib/db";
 import { useAuth } from "../context/AuthContext";
 import QuotePreview from "../components/quote/QuotePreview";
+import { normalizeSettings } from "../lib/normalizeSettings";
 
 export default function QuoteDetails() {
   const { id } = useParams();
@@ -24,7 +25,7 @@ export default function QuoteDetails() {
           fetchSettings(user.id),
         ]);
         setQuote(q);
-        setSettings(s);
+        setSettings(normalizeSettings(s));
       } catch {
         setError("Quote not found.");
       } finally {
@@ -38,7 +39,7 @@ export default function QuoteDetails() {
     contentRef: quoteRef,
     documentTitle: (() => {
       if (!quote) return "Quote";
-      const company = settings?.company_name || "QuoteFlow";
+      const company = settings?.companyName || "QuoteFlow";
       const num = quote.quote_number || `#${quote.id}`;
       return `${company}_${num}_${quote.customer_name}`;
     })(),
@@ -165,7 +166,13 @@ export default function QuoteDetails() {
                   <span>₹{Number(quote.subtotal).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>GST (18%)</span>
+                  <span>
+                    GST (
+                    {Number(quote.subtotal) > 0
+                      ? Math.round((Number(quote.gst) / Number(quote.subtotal)) * 100)
+                      : 0}
+                    %)
+                  </span>
                   <span>₹{Number(quote.gst).toFixed(2)}</span>
                 </div>
                 <div className="border-t border-slate-700 pt-4 flex justify-between text-3xl font-bold">

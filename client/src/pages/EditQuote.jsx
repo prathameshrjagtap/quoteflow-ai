@@ -89,8 +89,18 @@ export default function EditQuote() {
       setSaveError("Customer name is required.");
       return;
     }
-    if (items.every((item) => !item.itemName.trim())) {
+    if (items.length === 0 || items.every((item) => !item.itemName.trim())) {
       setSaveError("Add at least one item.");
+      return;
+    }
+    if (items.some((item) => !item.itemName.trim())) {
+      setSaveError("Remove blank item rows before saving.");
+      return;
+    }
+    if (
+      items.some((item) => !(Number(item.quantity) > 0) || !(Number(item.price) > 0))
+    ) {
+      setSaveError("Quantity and price must be greater than 0 for every item.");
       return;
     }
 
@@ -110,7 +120,7 @@ export default function EditQuote() {
       setSavedQuote(updated);
       setShowPreview(true);
     } catch (err) {
-      setSaveError("Failed to save changes. Please try again.");
+      setSaveError(err.message || "Failed to save changes. Please try again.");
       console.error(err);
     } finally {
       setSaving(false);

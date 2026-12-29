@@ -4,6 +4,20 @@
  */
 import { supabase } from "./supabase";
 
+function validateItems(items) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error("Add at least one item.");
+  }
+  for (const item of items) {
+    if (!item.itemName?.trim()) {
+      throw new Error("Remove blank item rows before saving.");
+    }
+    if (!(Number(item.quantity) > 0) || !(Number(item.price) > 0)) {
+      throw new Error("Quantity and price must be greater than 0 for every item.");
+    }
+  }
+}
+
 // ─── QUOTES ──────────────────────────────────────────────────────────────────
 
 export async function fetchQuotes(userId) {
@@ -29,6 +43,7 @@ export async function fetchQuoteById(id) {
 }
 
 export async function createQuote(userId, quoteData) {
+  validateItems(quoteData.items);
   // Count existing quotes for this user to generate sequential number
   const { count, error: countError } = await supabase
     .from("quotes")
@@ -71,6 +86,7 @@ export async function updateQuoteStatus(id, status) {
 }
 
 export async function updateQuote(id, quoteData) {
+  validateItems(quoteData.items);
   const { data, error } = await supabase
     .from("quotes")
     .update({
@@ -124,7 +140,10 @@ export async function fetchCustomerById(id) {
 }
 
 export async function upsertCustomer(userId, { name, email, phone }) {
-  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmail = (email || "").trim().toLowerCase();
+  // Customers are keyed by email; without one, skip instead of merging
+  // every blank-email customer into a single record.
+  if (!normalizedEmail) return;
 
   // Try to increment existing customer's quote count
   // Check if customer already exists
@@ -153,9 +172,9 @@ export async function upsertCustomer(userId, { name, email, phone }) {
       .from("customers")
       .insert({
         user_id: userId,
-        name: name.trim(),
+        name: (name || "").trim(),
         email: normalizedEmail,
-        phone: phone.trim(),
+        phone: (phone || "").trim(),
         total_quotes: 1,
       });
 

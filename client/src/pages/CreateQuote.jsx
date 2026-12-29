@@ -6,8 +6,9 @@ import { normalizeSettings } from "../lib/normalizeSettings";
 import { suggestPrice, generateQuoteSummary } from "../lib/ai";
 import QuotePreview from "../components/quote/QuotePreview";
 
-// AI features are only active when VITE_OPENAI_API_KEY is set
-const AI_ENABLED = !!import.meta.env.VITE_OPENAI_API_KEY;
+// AI features disabled for launch: a browser-exposed API key can be
+// extracted and spent by anyone. Re-enable only behind a server-side proxy.
+const AI_ENABLED = false;
 
 // Validation helpers
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -101,8 +102,14 @@ export default function CreateQuote() {
       errors.customerPhone = "Enter a valid 10-digit Indian mobile number.";
     }
 
-    if (items.every((item) => !item.itemName.trim())) {
+    if (items.length === 0 || items.every((item) => !item.itemName.trim())) {
       errors.items = "Add at least one item.";
+    } else if (items.some((item) => !item.itemName.trim())) {
+      errors.items = "Remove blank item rows before saving.";
+    } else if (
+      items.some((item) => !(Number(item.quantity) > 0) || !(Number(item.price) > 0))
+    ) {
+      errors.items = "Quantity and price must be greater than 0 for every item.";
     }
 
     setFieldErrors(errors);
@@ -204,7 +211,7 @@ export default function CreateQuote() {
       setQuoteGenerated(true);
 
     } catch (err) {
-      setSaveError("Failed to save quote. Please try again.");
+      setSaveError(err.message || "Failed to save quote. Please try again.");
       console.error(err);
     } finally {
       setSaving(false);

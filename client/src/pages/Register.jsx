@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 
 export default function Register() {
-  const { signUp } = useAuth();
+  const { signUp, resendConfirmation } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -13,6 +13,8 @@ export default function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [verifyPrompt, setVerifyPrompt] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -30,10 +32,18 @@ export default function Register() {
 
     setLoading(true);
 
-    const { error: authError } = await signUp(email, password);
+    const { data, error: authError } = await signUp(email, password);
 
     if (authError) {
       setError(authError.message);
+      setLoading(false);
+      return;
+    }
+
+    // Supabase returns success with no identities when the email is
+    // already registered; no confirmation email will be sent then.
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setError("This email is already registered. Please sign in instead.");
       setLoading(false);
       return;
     }
@@ -43,6 +53,18 @@ export default function Register() {
     // fire a SIGNED_IN event immediately and redirect automatically.
     setVerifyPrompt(true);
     setLoading(false);
+  };
+
+  const handleResend = async () => {
+    setResending(true);
+    setResendMessage("");
+    const { error: resendError } = await resendConfirmation(email);
+    setResendMessage(
+      resendError
+        ? resendError.message
+        : "Confirmation email sent again. Please check your inbox and spam folder."
+    );
+    setResending(false);
   };
 
   // Redirect automatically if a session appears (email confirmation disabled)
@@ -72,6 +94,20 @@ export default function Register() {
             <span className="text-white font-medium">{email}</span>.
             Click it to activate your account, then sign in.
           </p>
+          <p className="text-slate-400 text-sm mt-3">
+            No email yet? Check your spam/promotions folder. The link
+            expires after some time, so use the latest email.
+          </p>
+          <button
+            onClick={handleResend}
+            disabled={resending}
+            className="mt-5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 disabled:cursor-not-allowed transition-colors px-5 py-2.5 rounded-lg font-medium"
+          >
+            {resending ? "Sending…" : "Resend confirmation email"}
+          </button>
+          {resendMessage && (
+            <p className="text-slate-300 text-sm mt-3">{resendMessage}</p>
+          )}
           <Link
             to="/login"
             className="inline-block mt-6 text-emerald-400 hover:text-emerald-300 font-medium"

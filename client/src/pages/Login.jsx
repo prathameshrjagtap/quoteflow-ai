@@ -3,13 +3,16 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
-  const { signIn } = useAuth();
+  const { signIn, resendConfirmation } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,12 +22,33 @@ export default function Login() {
     const { error: authError } = await signIn(email, password);
 
     if (authError) {
-      setError(authError.message);
+      const unconfirmed =
+        authError.code === "email_not_confirmed" ||
+        /not confirmed|confirm your email/i.test(authError.message || "");
+      setNeedsConfirmation(unconfirmed);
+      setError(
+        unconfirmed
+          ? "Your email is not confirmed yet. Click the confirmation link we sent, check spam/promotions, or resend it below."
+          : authError.message
+      );
       setLoading(false);
       return;
     }
 
     navigate("/");
+  };
+
+  const handleResend = async () => {
+    if (!email.trim()) return;
+    setResending(true);
+    setResendMessage("");
+    const { error: resendError } = await resendConfirmation(email.trim());
+    setResendMessage(
+      resendError
+        ? resendError.message
+        : "Confirmation email sent again. Please check your inbox and spam folder."
+    );
+    setResending(false);
   };
 
   const inputClass =
@@ -83,6 +107,21 @@ export default function Login() {
               <p className="text-red-400 text-sm bg-red-950/40 border border-red-800 rounded-lg px-4 py-3">
                 {error}
               </p>
+            )}
+
+            {needsConfirmation && (
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={resending || !email.trim()}
+                className="w-full bg-slate-800 hover:bg-slate-700 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-medium"
+              >
+                {resending ? "Sending…" : "Resend confirmation email"}
+              </button>
+            )}
+
+            {resendMessage && (
+              <p className="text-slate-300 text-sm">{resendMessage}</p>
             )}
 
             <button
