@@ -247,7 +247,7 @@ export default function CreateQuote() {
     "bg-slate-950 border border-red-500 rounded-lg px-4 py-3 focus:outline-none focus:border-red-400 transition-colors";
 
   return (
-    <div className="max-w-5xl">
+    <div className="max-w-5xl pb-24">
       <h2 className="text-3xl font-bold">Create Quote</h2>
       <p className="text-slate-400 mt-2 mb-8">Generate professional quotations.</p>
 
@@ -493,15 +493,29 @@ export default function CreateQuote() {
         </div>
 
 
-        {/* Sticky add button: stays visible while scrolling a long item list */}
-        <div className="sticky bottom-4 mt-6 flex items-center justify-between gap-4">
-          <p className="text-slate-500 text-xs hidden sm:block">
-            Tip: press Enter in the last Price field to add the next item.
+        {/*
+          Fixed add-item bar: position:sticky cannot work here because the
+          app shell's <main> has overflow-y-auto but grows with content
+          (min-h-screen), so the window scrolls and the sticky element is
+          trapped inside that non-scrolling ancestor. Fixed positioning is
+          immune to that. Page root has pb-24 so this bar never covers the
+          summary / Generate / Save controls at the end of the form.
+        */}
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 md:right-8 z-30 flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-900/95 px-3 py-2 shadow-lg shadow-black/50 backdrop-blur print:hidden">
+          <p className="text-slate-500 text-xs hidden lg:block">
+            Tip: Enter in last Price adds a row.
           </p>
+          <span className="text-slate-300 text-sm whitespace-nowrap">
+            {items.length} {items.length === 1 ? "item" : "items"} · ₹
+            {grandTotal.toLocaleString("en-IN", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </span>
           <button
             type="button"
             onClick={addItem}
-            className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg shadow-lg shadow-black/40 ml-auto"
+            className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg whitespace-nowrap"
           >
             + Add Item
           </button>
