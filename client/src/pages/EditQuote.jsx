@@ -11,6 +11,8 @@ export default function EditQuote() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const quoteRef = useRef(null);
+  const nameRefs = useRef([]);
+  const focusNewItemRef = useRef(false);
 
   const [original, setOriginal] = useState(null);
   const [settings, setSettings] = useState(null);
@@ -63,8 +65,28 @@ export default function EditQuote() {
     load();
   }, [id, user.id]);
 
-  const addItem = () =>
-    setItems([...items, { itemName: "", quantity: 1, price: 0 }]);
+  const addItem = () => {
+    focusNewItemRef.current = true;
+    setItems((prev) => [...prev, { itemName: "", quantity: 1, price: 0 }]);
+  };
+  // After adding a row, scroll it into view and focus its Name field
+  useEffect(() => {
+    if (!focusNewItemRef.current) return;
+    focusNewItemRef.current = false;
+    const el = nameRefs.current[items.length - 1];
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus({ preventScroll: true });
+    }
+  }, [items.length]);
+
+  const handlePriceKeyDown = (e, index) => {
+    if (e.key === "Enter" && index === items.length - 1) {
+      e.preventDefault();
+      addItem();
+    }
+  };
+
 
   const updateItem = (index, field, value) => {
     const updated = [...items];
@@ -200,7 +222,7 @@ export default function EditQuote() {
       {/* Quote Items */}
       <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-xl font-semibold">Quote Items</h3>
+          <h3 className="text-xl font-semibold">Quote Items ({items.length})</h3>
           <button
             onClick={addItem}
             className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg"
@@ -212,13 +234,19 @@ export default function EditQuote() {
         <div className="space-y-4">
           {items.map((item, index) => (
             <div key={index} className="grid md:grid-cols-5 gap-4">
-              <input
-                type="text"
-                placeholder="Item Name"
-                value={item.itemName}
-                onChange={(e) => updateItem(index, "itemName", e.target.value)}
-                className={inputClass}
-              />
+              <div className="flex items-center gap-2">
+                <span className="text-slate-500 text-sm w-6 shrink-0 text-right">
+                  {index + 1}.
+                </span>
+                <input
+                  ref={(el) => (nameRefs.current[index] = el)}
+                  type="text"
+                  placeholder="Item Name"
+                  value={item.itemName}
+                  onChange={(e) => updateItem(index, "itemName", e.target.value)}
+                  className={inputClass + " w-full min-w-0"}
+                />
+              </div>
               <input
                 type="number"
                 placeholder="Quantity"
@@ -235,19 +263,39 @@ export default function EditQuote() {
                 onChange={(e) =>
                   updateItem(index, "price", Number(e.target.value))
                 }
+                onKeyDown={(e) => handlePriceKeyDown(e, index)}
                 className={inputClass}
               />
               <div className={`${inputClass} flex items-center`}>
                 ₹{(item.quantity * item.price).toFixed(2)}
               </div>
-              <button
-                onClick={() => removeItem(index)}
-                className="bg-red-600 hover:bg-red-700 rounded-lg px-4 py-3"
-              >
-                Delete
-              </button>
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  onClick={() => removeItem(index)}
+                  title="Delete item"
+                  aria-label={`Delete item ${index + 1}`}
+                  className="w-10 h-10 shrink-0 bg-red-950/60 hover:bg-red-900 border border-red-900 text-red-400 rounded-lg text-sm"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
           ))}
+        </div>
+
+        {/* Sticky add button: stays visible while scrolling a long item list */}
+        <div className="sticky bottom-4 mt-6 flex items-center justify-between gap-4">
+          <p className="text-slate-500 text-xs hidden sm:block">
+            Tip: press Enter in the last Price field to add the next item.
+          </p>
+          <button
+            type="button"
+            onClick={addItem}
+            className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg shadow-lg shadow-black/40 ml-auto"
+          >
+            + Add Item
+          </button>
         </div>
       </div>
 

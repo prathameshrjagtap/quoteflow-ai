@@ -37,6 +37,8 @@ export default function CreateQuote() {
   const [priceSuggestions, setPriceSuggestions] = useState({});
 
   const quoteRef = useRef(null);
+  const nameRefs = useRef([]);
+  const focusNewItemRef = useRef(false);
 
   // Load logged-in user's business settings
   useEffect(() => {
@@ -60,8 +62,28 @@ export default function CreateQuote() {
 
   const [items, setItems] = useState([{ itemName: "", quantity: 1, price: 0 }]);
 
-  const addItem = () =>
-    setItems([...items, { itemName: "", quantity: 1, price: 0 }]);
+  const addItem = () => {
+    focusNewItemRef.current = true;
+    setItems((prev) => [...prev, { itemName: "", quantity: 1, price: 0 }]);
+  };
+  // After adding a row, scroll it into view and focus its Name field
+  useEffect(() => {
+    if (!focusNewItemRef.current) return;
+    focusNewItemRef.current = false;
+    const el = nameRefs.current[items.length - 1];
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus({ preventScroll: true });
+    }
+  }, [items.length]);
+
+  const handlePriceKeyDown = (e, index) => {
+    if (e.key === "Enter" && index === items.length - 1) {
+      e.preventDefault();
+      addItem();
+    }
+  };
+
 
   const updateItem = (index, field, value) => {
     const updated = [...items];
@@ -307,7 +329,7 @@ export default function CreateQuote() {
       {/* Quote Items */}
       <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-semibold">Quote Items</h3>
+          <h3 className="text-xl font-semibold">Quote Items ({items.length})</h3>
           <button
             onClick={addItem}
             className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg"
@@ -338,13 +360,19 @@ export default function CreateQuote() {
                   {/* Item name — full width on mobile */}
                   <div className="col-span-2 md:col-span-1">
                     <label className="md:hidden block text-slate-500 text-xs mb-1">Item Name</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Web Design"
-                      value={item.itemName}
-                      onChange={(e) => updateItem(index, "itemName", e.target.value)}
-                      className={inputClass + " w-full"}
-                    />
+                    <div className="flex items-center gap-2">
+                      <span className="text-slate-500 text-sm w-6 shrink-0 text-right">
+                        {index + 1}.
+                      </span>
+                      <input
+                        ref={(el) => (nameRefs.current[index] = el)}
+                        type="text"
+                        placeholder="e.g. Web Design"
+                        value={item.itemName}
+                        onChange={(e) => updateItem(index, "itemName", e.target.value)}
+                        className={inputClass + " w-full min-w-0"}
+                      />
+                    </div>
                   </div>
 
                   {/* Qty */}
@@ -374,6 +402,7 @@ export default function CreateQuote() {
                         onChange={(e) =>
                           updateItem(index, "price", Number(e.target.value))
                         }
+                        onKeyDown={(e) => handlePriceKeyDown(e, index)}
                         className={`${inputClass} flex-1 min-w-0`}
                       />
                       {AI_ENABLED && (
@@ -402,10 +431,13 @@ export default function CreateQuote() {
                   {/* Delete */}
                   <div className="flex items-end">
                     <button
+                      type="button"
                       onClick={() => removeItem(index)}
-                      className="w-full bg-red-600 hover:bg-red-700 rounded-lg px-4 py-3 text-sm"
+                      title="Delete item"
+                      aria-label={`Delete item ${index + 1}`}
+                      className="w-10 h-10 shrink-0 bg-red-950/60 hover:bg-red-900 border border-red-900 text-red-400 rounded-lg text-sm"
                     >
-                      Delete
+                      ✕
                     </button>
                   </div>
                 </div>
@@ -458,6 +490,21 @@ export default function CreateQuote() {
               </div>
             );
           })}
+        </div>
+
+
+        {/* Sticky add button: stays visible while scrolling a long item list */}
+        <div className="sticky bottom-4 mt-6 flex items-center justify-between gap-4">
+          <p className="text-slate-500 text-xs hidden sm:block">
+            Tip: press Enter in the last Price field to add the next item.
+          </p>
+          <button
+            type="button"
+            onClick={addItem}
+            className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg shadow-lg shadow-black/40 ml-auto"
+          >
+            + Add Item
+          </button>
         </div>
 
         {fieldErrors.items && (
