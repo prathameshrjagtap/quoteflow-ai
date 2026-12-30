@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import Brand from "../components/layout/Brand";
 
 export default function Login() {
   const { signIn, resendConfirmation } = useAuth();
@@ -52,21 +53,23 @@ export default function Login() {
   };
 
   const inputClass =
-    "w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500 transition-colors";
+    "w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 transition";
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#fbfbfa] text-slate-900 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 mb-8">← Home</Link>
+
         {/* Logo / Brand */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold">QuoteFlow AI</h1>
-          <p className="text-slate-400 mt-2">Apne account me login kijiye</p>
+          <div className="flex justify-center"><Brand /></div>
+          <p className="text-slate-600 mt-2">Apne account me login kijiye</p>
         </div>
 
-        <div className="bg-slate-900 p-8 rounded-xl border border-slate-800">
+        <div className="bg-white p-8 rounded-2xl ring-1 ring-slate-200 shadow-[0_20px_45px_-24px_rgba(15,23,42,0.35)]">
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <div>
-              <label className="block text-slate-400 text-sm mb-1">
+              <label className="block text-slate-600 text-sm mb-1">
                 Email address
               </label>
               <input
@@ -82,12 +85,12 @@ export default function Login() {
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-slate-400 text-sm">
+                <label className="block text-slate-600 text-sm">
                   Password
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-emerald-400 hover:text-emerald-300 text-xs"
+                  className="text-emerald-800 hover:text-emerald-900 text-xs"
                 >
                   Password bhool gaye?
                 </Link>
@@ -104,7 +107,7 @@ export default function Login() {
             </div>
 
             {error && (
-              <p className="text-red-400 text-sm bg-red-950/40 border border-red-800 rounded-lg px-4 py-3">
+              <p className="text-red-700 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-3">
                 {error}
               </p>
             )}
@@ -114,43 +117,43 @@ export default function Login() {
                 type="button"
                 onClick={handleResend}
                 disabled={resending || !email.trim()}
-                className="w-full bg-slate-800 hover:bg-slate-700 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-medium"
+                className="w-full bg-white ring-1 ring-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-medium"
               >
                 {resending ? "Bhej rahe hain…" : "Confirmation email dobara bhejiye"}
               </button>
             )}
 
             {resendMessage && (
-              <p className="text-slate-300 text-sm">{resendMessage}</p>
+              <p className="text-slate-600 text-sm">{resendMessage}</p>
             )}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
+              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white disabled:bg-emerald-300 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
             >
               {loading ? "Login ho raha hai…" : "Login kijiye"}
             </button>
           </form>
 
-          <p className="text-center text-slate-400 text-sm mt-6">
+          <p className="text-center text-slate-600 text-sm mt-6">
             Account nahi hai?{" "}
             <Link
               to="/register"
-              className="text-emerald-400 hover:text-emerald-300 font-medium"
+              className="text-emerald-800 hover:text-emerald-900 font-medium"
             >
               Free account banaiye
             </Link>
           </p>
         </div>
         <p className="text-center text-slate-500 text-xs mt-6">
-          <Link to="/pricing" className="hover:text-slate-300">Pricing</Link>
+          <Link to="/pricing" className="hover:text-slate-900">Pricing</Link>
           {" · "}
-          <Link to="/privacy" className="hover:text-slate-300">Privacy</Link>
+          <Link to="/privacy" className="hover:text-slate-900">Privacy</Link>
           {" · "}
-          <Link to="/terms" className="hover:text-slate-300">Terms</Link>
+          <Link to="/terms" className="hover:text-slate-900">Terms</Link>
           {" · "}
-          <a href="mailto:rezynetech@gmail.com" className="hover:text-slate-300">
+          <a href="mailto:rezynetech@gmail.com" className="hover:text-slate-900">
             Support: rezynetech@gmail.com
           </a>
         </p>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LogoMark } from "./Brand";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { fetchPlan, isOwner } from "../../lib/db";
@@ -31,7 +32,7 @@ export default function Sidebar() {
   const NavContent = () => (
     <>
       <div className="flex items-center justify-between mb-10">
-        <h1 className="text-2xl font-bold">QuoteFlow AI</h1>
+        <div className="flex items-center gap-2.5"><LogoMark /><h1 className="text-2xl font-bold">Quote<span className="text-emerald-400">Flow</span></h1></div>
         {/* Close button — mobile only */}
         <button
           onClick={close}
@@ -111,7 +112,7 @@ export default function Sidebar() {
 
       {/* ── Mobile top bar ── */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-40 bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
-        <h1 className="text-lg font-bold">QuoteFlow AI</h1>
+        <div className="flex items-center gap-2"><LogoMark className="h-8 w-8" /><h1 className="text-lg font-bold">Quote<span className="text-emerald-400">Flow</span></h1></div>
         <button
           onClick={() => setMobileOpen(true)}
           className="text-white p-2 rounded-lg hover:bg-slate-800"

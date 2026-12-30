@@ -132,7 +132,7 @@ export default function QuotePreview({
       {/* Footer */}
       <div className="border-t border-slate-700 mt-10 pt-6 text-center text-slate-400">
         <p>Thank you for your business.</p>
-        <p className="mt-1 text-sm">Generated with QuoteFlow AI</p>
+        <p className="mt-1 text-sm">Generated with QuoteFlow</p>
       </div>
     </div>
   );

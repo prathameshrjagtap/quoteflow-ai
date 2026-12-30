@@ -1,34 +1,65 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import Brand from "./Brand";
+
+const WHATSAPP_LINK = `https://wa.me/918600540393?text=${encodeURIComponent(
+  "Namaste, QuoteFlow ke baare me jaankari chahiye."
+)}`;
+const CONTACT_EMAIL = "rezynetech@gmail.com";
+
+function FooterColumn({ title, children }) {
+  return (
+    <div>
+      <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
+        {title}
+      </h3>
+      <ul className="mt-4 space-y-2.5 text-sm">{children}</ul>
+    </div>
+  );
+}
+
+const footerLink = "text-slate-300 hover:text-white transition-colors";
 
 export default function PublicLayout({ children }) {
   const { user } = useAuth();
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col">
-      <header className="border-b border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
-          <Link to="/" className="text-xl font-bold">
-            QuoteFlow <span className="text-emerald-400">AI</span>
-          </Link>
-          <nav className="flex items-center gap-4 text-sm">
-            <Link to="/pricing" className="text-slate-300 hover:text-white">
+    <div className="min-h-screen bg-[#fbfbfa] text-slate-900 flex flex-col antialiased">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <Brand />
+          <nav className="flex items-center gap-2 sm:gap-3 text-sm">
+            <Link
+              to="/pricing"
+              className="hidden sm:inline-block px-3 py-2 text-slate-600 hover:text-slate-900 font-medium"
+            >
               Pricing
             </Link>
+            <a
+              href="/sample-quotation.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-block px-3 py-2 text-slate-600 hover:text-slate-900 font-medium"
+            >
+              Sample PDF
+            </a>
             {user ? (
               <Link
                 to="/dashboard"
-                className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg font-medium"
+                className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-lg font-semibold"
               >
                 Dashboard kholiye
               </Link>
             ) : (
               <>
-                <Link to="/login" className="text-slate-300 hover:text-white">
+                <Link
+                  to="/login"
+                  className="px-3 py-2 text-slate-700 hover:text-slate-900 font-medium"
+                >
                   Login kijiye
                 </Link>
                 <Link
                   to="/register"
-                  className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg font-medium"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-lg font-semibold"
                 >
                   Free shuru kijiye
                 </Link>
@@ -40,29 +71,90 @@ export default function PublicLayout({ children }) {
 
       <main className="flex-1 w-full">{children}</main>
 
-      <footer className="border-t border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
-          <div>
-            <p>QuoteFlow AI — Indian businesses ke liye professional quotations.</p>
-            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+      <footer className="bg-slate-950 text-slate-300">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <Brand dark />
+            <p className="mt-4 text-sm leading-relaxed text-slate-400 max-w-xs">
+              Indian businesses ke liye professional quotations.
+              <br />
+              GST ke saath, ya bina GST ke bhi.
+            </p>
+            <p className="mt-5 text-sm text-slate-400">
+              Har mahine 5 quotations free.
+              <br />
+              Card nahi chahiye.
+            </p>
+          </div>
+
+          <FooterColumn title="Product">
+            <li>
+              <Link to="/pricing" className={footerLink}>
+                Pricing
+              </Link>
+            </li>
+            <li>
               <a
-                href={`https://wa.me/918600540393?text=${encodeURIComponent("Namaste, QuoteFlow ke baare me jaankari chahiye.")}`}
+                href="/sample-quotation.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={footerLink}
+              >
+                Sample quotation PDF
+              </a>
+            </li>
+            <li>
+              <Link to="/register" className={footerLink}>
+                Free account banaiye
+              </Link>
+            </li>
+            <li>
+              <Link to="/login" className={footerLink}>
+                Login kijiye
+              </Link>
+            </li>
+          </FooterColumn>
+
+          <FooterColumn title="Support">
+            <li>
+              <a
+                href={WHATSAPP_LINK}
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-white"
+                className={footerLink}
               >
                 WhatsApp: +91 86005 40393
               </a>
-              <a href="mailto:rezynetech@gmail.com" className="hover:text-white">
-                rezynetech@gmail.com
+            </li>
+            <li>
+              <a href={`mailto:${CONTACT_EMAIL}`} className={footerLink}>
+                {CONTACT_EMAIL}
               </a>
-            </p>
+            </li>
+            <li className="text-slate-400">
+              Pro activation UPI payment ke baad WhatsApp par hota hai.
+            </li>
+          </FooterColumn>
+
+          <FooterColumn title="Legal">
+            <li>
+              <Link to="/privacy" className={footerLink}>
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/terms" className={footerLink}>
+                Terms of Use
+              </Link>
+            </li>
+          </FooterColumn>
+        </div>
+
+        <div className="border-t border-slate-800">
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>© {new Date().getFullYear()} QuoteFlow. All rights reserved.</p>
+            <p>Quotation banaiye. PDF bhejiye. Payment track kijiye.</p>
           </div>
-          <nav className="flex gap-5">
-            <Link to="/pricing" className="hover:text-white">Pricing</Link>
-            <Link to="/privacy" className="hover:text-white">Privacy</Link>
-            <Link to="/terms" className="hover:text-white">Terms</Link>
-          </nav>
         </div>
       </footer>
     </div>

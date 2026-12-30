@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import Brand from "../components/layout/Brand";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -28,11 +29,11 @@ export default function ResetPassword() {
     setError("");
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+      setError("Password kam se kam 6 characters ka hona chahiye.");
       return;
     }
     if (password !== confirm) {
-      setError("Passwords do not match.");
+      setError("Dono password ek jaise nahi hain.");
       return;
     }
 
@@ -54,30 +55,32 @@ export default function ResetPassword() {
   };
 
   const inputClass =
-    "w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500 transition-colors";
+    "w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 transition";
 
   if (!ready) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#fbfbfa] text-slate-900 flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#fbfbfa] text-slate-900 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 mb-8">← Home</Link>
+
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold">QuoteFlow AI</h1>
-          <p className="text-slate-400 mt-2">Set a new password</p>
+          <div className="flex justify-center"><Brand /></div>
+          <p className="text-slate-600 mt-2">Naya password set kijiye</p>
         </div>
 
-        <div className="bg-slate-900 p-8 rounded-xl border border-slate-800">
+        <div className="bg-white p-8 rounded-2xl ring-1 ring-slate-200 shadow-[0_20px_45px_-24px_rgba(15,23,42,0.35)]">
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <div>
-              <label className="block text-slate-400 text-sm mb-1">
-                New password{" "}
-                <span className="text-slate-600">(min. 6 characters)</span>
+              <label className="block text-slate-600 text-sm mb-1">
+                Naya password{" "}
+                <span className="text-slate-400">(kam se kam 6 characters)</span>
               </label>
               <input
                 type="password"
@@ -91,8 +94,8 @@ export default function ResetPassword() {
             </div>
 
             <div>
-              <label className="block text-slate-400 text-sm mb-1">
-                Confirm new password
+              <label className="block text-slate-600 text-sm mb-1">
+                Password dobara likhiye
               </label>
               <input
                 type="password"
@@ -106,7 +109,7 @@ export default function ResetPassword() {
             </div>
 
             {error && (
-              <p className="text-red-400 text-sm bg-red-950/40 border border-red-800 rounded-lg px-4 py-3">
+              <p className="text-red-700 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-3">
                 {error}
               </p>
             )}
@@ -114,9 +117,9 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
+              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white disabled:bg-emerald-300 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
             >
-              {loading ? "Updating…" : "Update Password"}
+              {loading ? "Update ho raha hai…" : "Password update kijiye"}
             </button>
           </form>
         </div>

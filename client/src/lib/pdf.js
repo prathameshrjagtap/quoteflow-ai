@@ -1,5 +1,5 @@
 /**
- * QuoteFlow AI — PDF generation utility
+ * QuoteFlow — PDF generation utility
  * Uses html2canvas to capture a DOM element and jsPDF to produce a downloadable PDF.
  * Works on all platforms including iOS Safari.
  */
