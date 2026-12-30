@@ -110,3 +110,8 @@ img,table{max-width:100%}
   /* Drawer close + avatar menu reachable */
   aside button{min-height:44px}
 }
+
+.hamburger-line{
+  background: #10231c!important
+}
+html.dark .hamburger-line{background: #ffffff!important}
