@@ -60,11 +60,12 @@ aside,.bg-slate-800{box-shadow:var(--shadow)}
 .bg-emerald-600,.bg-emerald-700,.bg-red-600,.bg-green-600{color:#fff!important}
 .bg-emerald-600 *, .bg-emerald-700 *, .bg-red-600 *{color:#fff!important}
 /* Status pills: readable in both themes */
-.status-draft,.status-sent,.status-approved,.status-paid{color:#fff!important;font-weight:600;box-shadow:var(--shadow)}
+.status-draft,.status-sent,.status-approved,.status-paid,.status-partial{color:#fff!important;font-weight:600;box-shadow:var(--shadow)}
 html.light .status-draft{background:#64748b} html.dark .status-draft{background:#475569}
 html.light .status-sent{background:#d97706} html.dark .status-sent{background:#b45309}
 html.light .status-approved{background:#0284c7} html.dark .status-approved{background:#0369a1}
 html.light .status-paid{background:#059669} html.dark .status-paid{background:#047857}
+html.light .status-partial{background:#0d9488} html.dark .status-partial{background:#0f766e}
 /* Animated theme switch */
 .theme-switch{display:inline-flex;align-items:center;gap:.6rem;cursor:pointer;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:.35rem .8rem .35rem .4rem;box-shadow:var(--shadow)}
 .theme-switch:hover{box-shadow:var(--shadow-hover);border-color:var(--accent)}

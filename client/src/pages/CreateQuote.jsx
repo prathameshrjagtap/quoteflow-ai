@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useReactToPrint } from "react-to-print";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../components/Toast";
 import { createQuote, upsertCustomer, fetchSettings, fetchPlan } from "../lib/db";
 import { normalizeSettings } from "../lib/normalizeSettings";
 import { suggestPrice, generateQuoteSummary } from "../lib/ai";
@@ -16,6 +17,7 @@ const PHONE_REGEX = /^[6-9]\d{9}$/; // Indian mobile: 10 digits, starts 6-9
 
 export default function CreateQuote() {
   const { user } = useAuth();
+  const toast = useToast();
 
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
@@ -235,6 +237,7 @@ export default function CreateQuote() {
       });
 
       setGeneratedQuote(quote);
+      toast(`Quotation ${quote.quote_number} ban gaya ✓`);
       setShowPreview(true);
 
       // Mark this quote as already generated

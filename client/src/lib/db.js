@@ -17,12 +17,24 @@ function cleanValidity(days) {
   return Number.isFinite(n) && n > 0 ? Math.min(365, Math.round(n)) : null;
 }
 
+// Length caps + control-char strip: oversized/script payloads never reach DB.
+// (React escapes output = XSS-safe; Supabase queries are parameterised = no SQL injection.)
+export function cleanText(value, max = 200) {
+  return String(value ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, max);
+}
+function validateLogo(logo) {
+  if (!logo) return "";
+  const ok = /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(logo);
+  if (!ok || logo.length > 700000) throw new Error("Logo sirf PNG/JPG/WebP image ho, 500KB se chhota.");
+  return logo;
+}
+
 function validateItems(items) {
   if (!Array.isArray(items) || items.length === 0) {
     throw new Error("Add at least one item.");
   }
   for (const item of items) {
-    if (!item.itemName?.trim()) {
+    if (!cleanText(item.itemName, 200)) {
       throw new Error("Remove blank item rows before saving.");
     }
     if (!(Number(item.quantity) > 0) || !(Number(item.price) > 0)) {
@@ -71,9 +83,9 @@ export async function createQuote(userId, quoteData) {
   const payload = {
     user_id: userId,
     quote_number: quoteNumber,
-    customer_name: quoteData.customerName,
-    customer_email: quoteData.customerEmail,
-    customer_phone: quoteData.customerPhone,
+    customer_name: cleanText(quoteData.customerName, 120),
+    customer_email: cleanText(quoteData.customerEmail, 160).toLowerCase(),
+    customer_phone: cleanText(quoteData.customerPhone, 20),
     items: quoteData.items,
     subtotal: quoteData.subtotal,
     gst: quoteData.gst,
@@ -103,9 +115,9 @@ export async function updateQuoteStatus(id, status) {
 export async function updateQuote(id, quoteData) {
   validateItems(quoteData.items);
   const payload = {
-    customer_name: quoteData.customerName,
-    customer_email: quoteData.customerEmail,
-    customer_phone: quoteData.customerPhone,
+    customer_name: cleanText(quoteData.customerName, 120),
+    customer_email: cleanText(quoteData.customerEmail, 160).toLowerCase(),
+    customer_phone: cleanText(quoteData.customerPhone, 20),
     items: quoteData.items,
     subtotal: quoteData.subtotal,
     gst: quoteData.gst,
@@ -236,13 +248,13 @@ export async function fetchSettings(userId) {
 export async function saveSettings(userId, settings) {
   const payload = {
     user_id: userId,
-    company_name: settings.companyName,
-    company_email: settings.companyEmail,
-    company_phone: settings.companyPhone,
-    gst_number: settings.gstNumber,
+    company_name: cleanText(settings.companyName, 120),
+    company_email: cleanText(settings.companyEmail, 160).toLowerCase(),
+    company_phone: cleanText(settings.companyPhone, 20),
+    gst_number: cleanText(settings.gstNumber, 20).toUpperCase(),
     gst_rate: settings.gstRate,
-    address: settings.address,
-    logo_base64: settings.logoBase64,
+    address: cleanText(settings.address, 400),
+    logo_base64: validateLogo(settings.logoBase64),
     terms: (settings.terms || "").trim(),
     validity_days: cleanValidity(settings.validityDays) ?? 15,
     updated_at: new Date().toISOString(),
@@ -285,8 +297,14 @@ export async function fetchPlan(userId) {
     sub?.plan === "pro" &&
     (!sub.pro_until || new Date(sub.pro_until) > new Date());
 
+  const daysLeft = sub?.pro_until
+    ? Math.ceil((new Date(sub.pro_until) - new Date()) / 86400000)
+    : null;
   return {
     plan: isPro ? "pro" : "free",
+    daysLeft,
+    expiringSoon: isPro && daysLeft !== null && daysLeft <= 7,
+    expired: sub?.plan === "pro" && daysLeft !== null && daysLeft <= 0,
     isPro,
     proUntil: sub?.pro_until ?? null,
     usedThisMonth: count ?? 0,
@@ -326,4 +344,58 @@ export async function adminRevokePro(email) {
   });
   if (error) throw error;
   return data?.[0] ?? null;
+}
+
+// ─── PAYMENTS (partial payment tracking) ─────────────────────────────────────
+// Example: ₹2,000 quotation, ₹500 advance, ₹1,500 on completion.
+// Each payment is a row; paid = sum, balance = grand_total - paid.
+// DB trigger keeps quotes.status in sync (Partially Paid / Paid) and
+// blocks overpayment, so the browser cannot fake the numbers.
+
+export async function fetchPayments(quoteId) {
+  const { data, error } = await supabase
+    .from("payments")
+    .select("*")
+    .eq("quote_id", quoteId)
+    .order("paid_on", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function fetchAllPayments(userId) {
+  const { data, error } = await supabase
+    .from("payments")
+    .select("quote_id, amount")
+    .eq("user_id", userId);
+  if (error) return []; // table not migrated yet: dashboard still loads
+  return data ?? [];
+}
+
+export async function addPayment(userId, quoteId, { amount, paidOn, method, note }) {
+  const amt = Number(amount);
+  if (!(amt > 0) || amt > 100000000) throw new Error("Amount sahi likhiye (0 se bada).");
+  const { data, error } = await supabase
+    .from("payments")
+    .insert({
+      user_id: userId,
+      quote_id: quoteId,
+      amount: Math.round(amt * 100) / 100,
+      paid_on: paidOn || new Date().toISOString().slice(0, 10),
+      method: ["UPI", "Cash", "Bank Transfer", "Cheque", "Card", "Other"].includes(method) ? method : "UPI",
+      note: cleanText(note, 200),
+    })
+    .select()
+    .single();
+  if (error) {
+    if (String(error.message || "").includes("OVERPAYMENT"))
+      throw new Error("Ye amount bache hue balance se zyada hai.");
+    throw error;
+  }
+  return data;
+}
+
+export async function deletePayment(id) {
+  const { error } = await supabase.from("payments").delete().eq("id", id);
+  if (error) throw error;
 }

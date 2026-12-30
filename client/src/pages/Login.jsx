@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Brand from "../components/layout/Brand";
+import { loginErrorMessage, GENERIC_EMAIL_SENT } from "../lib/authMessages";
 
 export default function Login() {
   const { signIn, resendConfirmation } = useAuth();
@@ -27,11 +28,7 @@ export default function Login() {
         authError.code === "email_not_confirmed" ||
         /not confirmed|confirm your email/i.test(authError.message || "");
       setNeedsConfirmation(unconfirmed);
-      setError(
-        unconfirmed
-          ? "Your email is not confirmed yet. Click the confirmation link we sent, check spam/promotions, or resend it below."
-          : authError.message
-      );
+      setError(loginErrorMessage(authError));
       setLoading(false);
       return;
     }
@@ -44,11 +41,7 @@ export default function Login() {
     setResending(true);
     setResendMessage("");
     const { error: resendError } = await resendConfirmation(email.trim());
-    setResendMessage(
-      resendError
-        ? resendError.message
-        : "Confirmation email sent again. Please check your inbox and spam folder."
-    );
+    setResendMessage(GENERIC_EMAIL_SENT);
     setResending(false);
   };
 

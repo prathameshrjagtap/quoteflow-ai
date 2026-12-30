@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { fetchQuotes, fetchCustomers, fetchPlan } from "../lib/db";
+import { fetchQuotes, fetchCustomers, fetchPlan, fetchAllPayments } from "../lib/db";
 import StatsCard from "../components/dashboard/StatsCard";
 
 export default function Dashboard() {
@@ -18,25 +18,28 @@ export default function Dashboard() {
   useEffect(() => {
     async function loadStats() {
       try {
-        const [quotes, customers, plan] = await Promise.all([
+        const [quotes, customers, plan, payments] = await Promise.all([
           fetchQuotes(user.id),
           fetchCustomers(user.id),
           fetchPlan(user.id).catch(() => null),
+          fetchAllPayments(user.id),
         ]);
         setPlanInfo(plan);
 
         setTotalQuotes(quotes.length);
         setTotalCustomers(customers.length);
 
-        // Revenue = Paid quotations only
-        const paidRevenue = quotes
-          .filter((q) => q.status === "Paid")
-          .reduce((sum, q) => sum + Number(q.grand_total || 0), 0);
-
-        // Pipeline = Everything not yet paid
-        const pipeline = quotes
-          .filter((q) => q.status !== "Paid")
-          .reduce((sum, q) => sum + Number(q.grand_total || 0), 0);
+        // Revenue = actual payments received (advance + balance).
+        // Legacy Paid quotes with no payment rows count in full.
+        const paidByQuote = {};
+        for (const pay of payments) paidByQuote[pay.quote_id] = (paidByQuote[pay.quote_id] || 0) + Number(pay.amount || 0);
+        let paidRevenue = 0, pipeline = 0;
+        for (const q of quotes) {
+          const total = Number(q.grand_total || 0);
+          const paid = paidByQuote[q.id] ?? (q.status === "Paid" ? total : 0);
+          paidRevenue += Math.min(paid, total);
+          pipeline += Math.max(total - paid, 0);
+        }
 
         setPaidRevenue(paidRevenue);
         setPipeline(pipeline);
@@ -86,6 +89,15 @@ export default function Dashboard() {
           >
             Pro dekho — ₹399/month
           </button>
+        </div>
+      )}
+      {(planInfo?.expiringSoon || planInfo?.expired) && (
+        <div className="mb-6 rounded-lg border border-amber-800 bg-amber-950 px-4 py-3">
+          <p className="text-sm font-medium text-amber-200">
+            {planInfo.expired
+              ? "⚠ Pro subscription khatam ho gaya hai. Data surakshit hai, Free plan chal raha hai — renew karke unlimited quotations phir shuru karein."
+              : `⏳ Pro subscription ${planInfo.daysLeft} din me khatam ho raha hai (${new Date(planInfo.proUntil).toLocaleDateString("en-IN")}). Samay par renew kar lein.`}
+          </p>
         </div>
       )}
       {planInfo?.isPro && (

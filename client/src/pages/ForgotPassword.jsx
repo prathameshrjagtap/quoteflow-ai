@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import Brand from "../components/layout/Brand";
+import { GENERIC_EMAIL_SENT } from "../lib/authMessages";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -14,20 +15,10 @@ export default function ForgotPassword() {
     setError("");
     setLoading(true);
 
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-      email.trim(),
-      {
-        // After clicking the link in the email, Supabase redirects here.
-        // The user lands on /reset-password where they set a new password.
-        redirectTo: `${window.location.origin}/reset-password`,
-      }
-    );
-
-    if (resetError) {
-      setError(resetError.message);
-      setLoading(false);
-      return;
-    }
+    // Always show the same screen, account ho ya na ho (no enumeration).
+    await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
 
     setSent(true);
     setLoading(false);
@@ -45,7 +36,7 @@ export default function ForgotPassword() {
           <div className="text-5xl mb-4">📧</div>
           <h2 className="text-2xl font-bold mb-2">Apna email check kijiye</h2>
           <p className="text-slate-600">
-            Password reset link bheja hai{" "}
+            {GENERIC_EMAIL_SENT} Email:{" "}
             <span className="text-slate-900 font-medium">{email}</span>.
           </p>
           <p className="text-slate-500 text-sm mt-3">

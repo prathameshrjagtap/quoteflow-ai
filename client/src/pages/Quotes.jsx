@@ -4,8 +4,9 @@ import { useAuth } from "../context/AuthContext";
 import { fetchQuotes, updateQuoteStatus, deleteQuote, fetchSettings } from "../lib/db";
 import { normalizeSettings } from "../lib/normalizeSettings";
 import { quoteSummary, whatsappUrl, copyText } from "../lib/share";
+import { useToast } from "../components/Toast";
 
-const STATUS_OPTIONS = ["All", "Draft", "Sent", "Approved", "Paid"];
+const STATUS_OPTIONS = ["All", "Draft", "Sent", "Approved", "Partially Paid", "Paid"];
 
 const DATE_OPTIONS = [
   { label: "All Time", value: "all" },
@@ -26,6 +27,7 @@ export default function Quotes() {
   const [companyName, setCompanyName] = useState("");
   const [copiedId, setCopiedId] = useState(null);
   const navigate = useNavigate();
+  const toast = useToast();
 
   useEffect(() => {
     loadQuotes();
@@ -51,12 +53,14 @@ export default function Quotes() {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (quote) => {
+    if (!window.confirm(`${quote.quote_number || "Quotation"} (${quote.customer_name}) delete kar dein? Ye wapas nahi aayega.`)) return;
     try {
-      await deleteQuote(id);
-      setQuotes((prev) => prev.filter((q) => q.id !== id));
-    } catch (err) {
-      console.error("Delete failed:", err);
+      await deleteQuote(quote.id);
+      setQuotes((prev) => prev.filter((q) => q.id !== quote.id));
+      toast("Quotation delete ho gaya.");
+    } catch {
+      toast("Delete nahi ho paya. Dobara try kijiye.", "error");
     }
   };
 
@@ -66,14 +70,16 @@ export default function Quotes() {
       setQuotes((prev) =>
         prev.map((q) => (q.id === id ? { ...q, status } : q))
       );
-    } catch (err) {
-      console.error("Status update failed:", err);
+      toast(`Status "${status}" ho gaya.`);
+    } catch {
+      toast("Status update nahi ho paya.", "error");
     }
   };
 
   const getStatusColor = (status) => {
     switch (status) {
       case "Paid": return "status-paid";
+      case "Partially Paid": return "status-partial";
       case "Approved": return "status-approved";
       case "Sent": return "status-sent";
       default: return "status-draft";
@@ -283,6 +289,7 @@ export default function Quotes() {
                   <option value="Draft">Draft</option>
                   <option value="Sent">Sent</option>
                   <option value="Approved">Approved</option>
+                  <option value="Partially Paid">Partially Paid</option>
                   <option value="Paid">Paid</option>
                 </select>
                 <a
@@ -309,7 +316,7 @@ export default function Quotes() {
                   {copiedId === quote.id ? "Copied ✓" : "Copy"}
                 </button>
                 <button
-                  onClick={() => handleDelete(quote.id)}
+                  onClick={() => handleDelete(quote)}
                   className="bg-red-600 hover:bg-red-700 transition-colors px-4 py-2 rounded-lg text-sm"
                 >
                   Delete

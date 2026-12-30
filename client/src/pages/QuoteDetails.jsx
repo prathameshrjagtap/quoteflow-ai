@@ -1,7 +1,8 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { useReactToPrint } from "react-to-print";
-import { fetchQuoteById, fetchSettings } from "../lib/db";
+import { fetchQuoteById, fetchSettings, fetchPayments, addPayment, deletePayment } from "../lib/db";
+import { useToast } from "../components/Toast";
 import { useAuth } from "../context/AuthContext";
 import QuotePreview from "../components/quote/QuotePreview";
 import { normalizeSettings } from "../lib/normalizeSettings";
@@ -18,15 +19,24 @@ export default function QuoteDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [payments, setPayments] = useState([]);
+  const [payAmount, setPayAmount] = useState("");
+  const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [payMethod, setPayMethod] = useState("UPI");
+  const [payNote, setPayNote] = useState("");
+  const [paySaving, setPaySaving] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     async function load() {
       try {
-        const [q, s] = await Promise.all([
+        const [q, s, pays] = await Promise.all([
           fetchQuoteById(id),
           fetchSettings(user.id),
+          fetchPayments(id).catch(() => []),
         ]);
         setQuote(q);
+        setPayments(pays);
         setSettings(normalizeSettings(s));
       } catch {
         setError("Quote not found.");
@@ -36,6 +46,37 @@ export default function QuoteDetails() {
     }
     load();
   }, [id, user.id]);
+
+  const totalPaid = payments.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+  const balance = quote ? Math.max(Number(quote.grand_total || 0) - totalPaid, 0) : 0;
+
+  const handleAddPayment = async (e) => {
+    e.preventDefault();
+    if (paySaving) return;
+    setPaySaving(true);
+    try {
+      const row = await addPayment(user.id, quote.id, {
+        amount: payAmount, paidOn: payDate, method: payMethod, note: payNote,
+      });
+      const next = [...payments, row].sort((a, b) => String(a.paid_on).localeCompare(String(b.paid_on)));
+      setPayments(next);
+      const paid = next.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+      setQuote((q) => ({ ...q, status: paid >= Number(q.grand_total) ? "Paid" : "Partially Paid" }));
+      setPayAmount(""); setPayNote("");
+      toast(paid >= Number(quote.grand_total) ? "Poora payment ho gaya ✓ Status: Paid" : "Payment save ho gaya. Status: Partially Paid");
+    } catch (err) {
+      toast(err.message || "Payment save nahi ho paya.", "error");
+    } finally { setPaySaving(false); }
+  };
+
+  const handleDeletePayment = async (row) => {
+    if (!window.confirm(`₹${Number(row.amount).toLocaleString("en-IN")} ki payment entry delete kar dein?`)) return;
+    try {
+      await deletePayment(row.id);
+      setPayments((prev) => prev.filter((x) => x.id !== row.id));
+      toast("Payment entry delete ho gayi.");
+    } catch { toast("Delete nahi ho paya.", "error"); }
+  };
 
   const handlePrint = useReactToPrint({
     contentRef: quoteRef,
@@ -212,6 +253,72 @@ export default function QuoteDetails() {
         )}
       </div>
 
+      {/* Payment tracking: advance + balance */}
+      <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
+        <h3 className="text-xl font-semibold mb-1">Payment Hisab</h3>
+        <p className="text-slate-400 text-sm mb-5">
+          Advance aaya ho ya balance — har payment yahan likhiye, hisab apne aap banta rahega.
+        </p>
+        <div className="grid grid-cols-3 gap-3 mb-6 text-center">
+          <div className="rounded-xl bg-slate-950 border border-slate-800 p-4">
+            <p className="text-xs text-slate-400">Quotation total</p>
+            <p className="mt-1 font-bold">₹{Number(quote.grand_total).toLocaleString("en-IN")}</p>
+          </div>
+          <div className="rounded-xl bg-emerald-950 border border-emerald-900 p-4">
+            <p className="text-xs text-emerald-300">Paid (jama)</p>
+            <p className="mt-1 font-bold text-emerald-300">₹{totalPaid.toLocaleString("en-IN")}</p>
+          </div>
+          <div className={`rounded-xl border p-4 ${balance > 0 ? "bg-amber-950 border-amber-900" : "bg-emerald-950 border-emerald-900"}`}>
+            <p className="text-xs text-slate-300">Balance bacha</p>
+            <p className={`mt-1 font-bold ${balance > 0 ? "text-amber-300" : "text-emerald-300"}`}>
+              {balance > 0 ? `₹${balance.toLocaleString("en-IN")}` : "₹0 ✓"}
+            </p>
+          </div>
+        </div>
+
+        {payments.length > 0 && (
+          <div className="mb-6 space-y-2">
+            {payments.map((row) => (
+              <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-950 border border-slate-800 px-4 py-3 text-sm">
+                <span>
+                  {new Date(row.paid_on).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                  {" · "}{row.method}{row.note ? ` · ${row.note}` : ""}
+                </span>
+                <span className="flex items-center gap-3">
+                  <strong className="text-emerald-300">₹{Number(row.amount).toLocaleString("en-IN")}</strong>
+                  <button onClick={() => handleDeletePayment(row)} className="text-red-400 hover:text-red-300 text-xs">Delete</button>
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {balance > 0 ? (
+          <form onSubmit={handleAddPayment} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <input type="number" min="1" max={balance} step="0.01" required value={payAmount}
+              onChange={(e) => setPayAmount(e.target.value)} placeholder={`Amount (max ₹${balance.toLocaleString("en-IN")})`}
+              className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+            <input type="date" required value={payDate} onChange={(e) => setPayDate(e.target.value)}
+              className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+            <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}
+              className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+              {["UPI", "Cash", "Bank Transfer", "Cheque", "Card", "Other"].map((m) => <option key={m}>{m}</option>)}
+            </select>
+            <input type="text" maxLength={200} value={payNote} onChange={(e) => setPayNote(e.target.value)}
+              placeholder="Note (jaise: Advance)"
+              className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+            <button type="submit" disabled={paySaving}
+              className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 px-4 py-2.5 rounded-lg text-sm font-semibold">
+              {paySaving ? "Save ho raha hai…" : "+ Payment jodiye"}
+            </button>
+          </form>
+        ) : (
+          <p className="rounded-lg bg-emerald-950 border border-emerald-900 px-4 py-3 text-sm font-medium text-emerald-200">
+            ✓ Poora payment ho gaya hai. PDF me receipt/hisab ke saath bhejne ke liye Download PDF dabaiye.
+          </p>
+        )}
+      </div>
+
       {/* Hidden Printable Version */}
       <div className="hidden">
         <div ref={quoteRef}>
@@ -229,6 +336,7 @@ export default function QuoteDetails() {
             grandTotal={Number(quote.grand_total)}
             terms={quote.terms}
             validityDays={quote.validity_days}
+            payments={payments}
           />
         </div>
       </div>

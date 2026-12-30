@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Brand from "../components/layout/Brand";
 import { supabase } from "../lib/supabase";
+import { registerErrorMessage, GENERIC_EMAIL_SENT } from "../lib/authMessages";
 
 export default function Register() {
   const { signUp, resendConfirmation } = useAuth();
@@ -21,8 +22,8 @@ export default function Register() {
     e.preventDefault();
     setError("");
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (password.length < 8) {
+      setError("Password kam se kam 8 characters ka rakhiye.");
       return;
     }
 
@@ -33,21 +34,16 @@ export default function Register() {
 
     setLoading(true);
 
-    const { data, error: authError } = await signUp(email, password);
+    const { error: authError } = await signUp(email, password);
 
     if (authError) {
-      setError(authError.message);
+      setError(registerErrorMessage(authError));
       setLoading(false);
       return;
     }
 
-    // Supabase returns success with no identities when the email is
-    // already registered; no confirmation email will be sent then.
-    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-      setError("This email is already registered. Please sign in instead.");
-      setLoading(false);
-      return;
-    }
+    // Already-registered emails get the SAME screen as new signups,
+    // so nobody can probe which emails have accounts.
 
     // Show the "check your email" screen.
     // If email confirmation is disabled in Supabase, onAuthStateChange will
@@ -59,12 +55,8 @@ export default function Register() {
   const handleResend = async () => {
     setResending(true);
     setResendMessage("");
-    const { error: resendError } = await resendConfirmation(email);
-    setResendMessage(
-      resendError
-        ? resendError.message
-        : "Confirmation email sent again. Please check your inbox and spam folder."
-    );
+    await resendConfirmation(email);
+    setResendMessage(GENERIC_EMAIL_SENT);
     setResending(false);
   };
 
@@ -156,7 +148,7 @@ export default function Register() {
             <div>
               <label className="block text-slate-600 text-sm mb-1">
                 Password{" "}
-                <span className="text-slate-400">(kam se kam 6 characters)</span>
+                <span className="text-slate-400">(kam se kam 8 characters)</span>
               </label>
               <input
                 type="password"

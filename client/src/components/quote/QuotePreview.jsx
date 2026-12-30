@@ -22,6 +22,7 @@ export default function QuotePreview({
   terms,
   validityDays,
   aiSummary,
+  payments,
 }) {
   const s = settings || {};
   const displayTerms = resolveTerms(terms, s.terms);
@@ -153,6 +154,31 @@ export default function QuotePreview({
           </span>
         </div>
       </div>
+
+      {payments && payments.length > 0 && (() => {
+        const paid = payments.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+        const balance = Math.max(Number(grandTotal || 0) - paid, 0);
+        return (
+          <div className="mt-8 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+            <h3 className="text-sm font-bold uppercase tracking-widest text-emerald-800">Payment Receipt / Hisab</h3>
+            <div className="mt-2 space-y-1 text-sm text-slate-700">
+              {payments.map((x, i) => (
+                <div key={x.id || i} className="flex justify-between">
+                  <span>{new Date(x.paid_on).toLocaleDateString("en-IN")} · {x.method}{x.note ? ` · ${x.note}` : ""}</span>
+                  <span className="tabular-nums font-medium">{inr(x.amount)}</span>
+                </div>
+              ))}
+              <div className="flex justify-between border-t border-emerald-200 pt-2 font-semibold text-slate-900">
+                <span>Total paid</span><span className="tabular-nums">{inr(paid)}</span>
+              </div>
+              <div className="flex justify-between font-bold text-emerald-800">
+                <span>{balance > 0 ? "Balance bacha hai" : "Poora payment ho gaya ✓"}</span>
+                <span className="tabular-nums">{inr(balance)}</span>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {aiSummary && (
         <div className="mt-8 rounded-lg border-l-4 border-emerald-600 bg-emerald-50 p-4">

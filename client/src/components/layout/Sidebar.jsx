@@ -70,6 +70,13 @@ export default function Sidebar() {
 
       {user && (
         <div className="mt-6 pt-6 border-t border-slate-800 relative">
+          {(planInfo?.expiringSoon || planInfo?.expired) && (
+            <p className="mb-3 rounded-lg border border-amber-700 bg-amber-950 px-2.5 py-2 text-xs font-medium text-amber-200">
+              {planInfo.expired
+                ? "⚠ Pro plan khatam ho gaya hai — Free plan chal raha hai. Renew ke liye WhatsApp karein."
+                : `⏳ Pro plan ${planInfo.daysLeft} din me khatam ho raha hai. Renew ke liye WhatsApp karein.`}
+            </p>
+          )}
           <ThemeToggle className="mb-3" />
           <button type="button" onClick={() => setMenuOpen(!menuOpen)}
             aria-haspopup="menu" aria-expanded={menuOpen} title={user.email}

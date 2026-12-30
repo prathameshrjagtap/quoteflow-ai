@@ -287,3 +287,72 @@ alter table public.quotes
   add column if not exists terms text,
   add column if not exists validity_days integer
     check (validity_days is null or validity_days between 1 and 365);
+
+-- ============================================================
+-- BATCH 17: partial payments + security hardening
+-- Run in Supabase SQL Editor BEFORE deploying batch-17.
+-- ============================================================
+
+-- New status for advance/balance tracking
+alter table public.quotes drop constraint if exists quotes_status_check;
+alter table public.quotes add constraint quotes_status_check
+  check (status in ('Draft','Sent','Approved','Partially Paid','Paid'));
+
+create table if not exists public.payments (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  quote_id   uuid not null references public.quotes(id) on delete cascade,
+  amount     numeric(12,2) not null check (amount > 0),
+  paid_on    date not null default current_date,
+  method     text not null default 'UPI'
+             check (method in ('UPI','Cash','Bank Transfer','Cheque','Card','Other')),
+  note       text not null default '' check (char_length(note) <= 200),
+  created_at timestamptz not null default now()
+);
+create index if not exists payments_quote_idx on public.payments(quote_id);
+create index if not exists payments_user_idx on public.payments(user_id);
+
+alter table public.payments enable row level security;
+drop policy if exists "Users can manage their own payments" on public.payments;
+create policy "Users can manage their own payments"
+  on public.payments for all
+  using (auth.uid() = user_id)
+  with check (
+    auth.uid() = user_id
+    and exists (select 1 from public.quotes q
+                where q.id = quote_id and q.user_id = auth.uid())
+  );
+
+-- Block overpayment + keep quotes.status in sync, in the database
+-- (browser/devtools cannot fake Paid status or exceed the total).
+create or replace function public.sync_quote_payment_status()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  qid uuid := coalesce(new.quote_id, old.quote_id);
+  total numeric; paid numeric;
+begin
+  select grand_total into total from public.quotes where id = qid;
+  select coalesce(sum(amount),0) into paid from public.payments where quote_id = qid;
+  if tg_op in ('INSERT','UPDATE') and paid > total then
+    raise exception 'OVERPAYMENT: Payment total quotation se zyada hai.';
+  end if;
+  update public.quotes set status = case
+    when paid >= total and total > 0 then 'Paid'
+    when paid > 0 then 'Partially Paid'
+    when status in ('Paid','Partially Paid') then 'Approved'
+    else status end
+  where id = qid;
+  return coalesce(new, old);
+end; $$;
+
+drop trigger if exists payments_sync_status on public.payments;
+create trigger payments_sync_status
+  after insert or update or delete on public.payments
+  for each row execute function public.sync_quote_payment_status();
+
+-- Defence in depth: sane bounds on quote money fields
+alter table public.quotes drop constraint if exists quotes_money_bounds;
+alter table public.quotes add constraint quotes_money_bounds check (
+  subtotal >= 0 and gst >= 0 and grand_total >= 0
+  and grand_total <= 100000000 and char_length(customer_name) <= 120
+);
