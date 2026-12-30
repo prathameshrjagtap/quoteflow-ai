@@ -18,7 +18,7 @@ export default function Sidebar() {
   }, [user]);
 
   const navClass = ({ isActive }) =>
-    `block px-3 py-2 rounded-lg transition-all duration-200 ${
+    `block px-3 py-3 md:py-2 rounded-lg transition-all duration-200 ${
       isActive
         ? "bg-emerald-600 shadow-lg shadow-emerald-600/20 text-white font-semibold"
         : "text-slate-300 hover:bg-slate-800 hover:text-emerald-400"
@@ -86,7 +86,7 @@ export default function Sidebar() {
             </span>
             <span className="min-w-0">
               <span className="block text-sm font-semibold truncate">{(user.email || "").split("@")[0]}</span>
-              <span className="block text-xs text-slate-400">{planInfo?.isPro ? "PRO plan" : "Free plan"} ▾</span>
+              <span className="block text-xs text-slate-400">{planInfo?.isPro ? "Pro plan" : "Free plan"} ▾</span>
             </span>
           </button>
           {menuOpen && (
@@ -95,7 +95,7 @@ export default function Sidebar() {
               <div role="menu" className="avatar-menu absolute bottom-full left-0 mb-2 w-64 rounded-xl p-4 z-50">
                 <p className="text-sm font-semibold break-all">{user.email}</p>
                 <p className="text-xs text-slate-400 mt-1">
-                  {planInfo?.isPro ? "PRO plan" : `Free plan · Is mahine: ${planInfo?.usedThisMonth ?? 0}/${planInfo?.limit ?? 5} quotations`}
+                  {planInfo?.isPro ? "Pro plan" : `Free plan · Is mahine: ${planInfo?.usedThisMonth ?? 0}/${planInfo?.limit ?? 5} quotations`}
                 </p>
                 <button onClick={handleSignOut}
                   className="mt-3 w-full text-left px-3 py-2 rounded-lg text-red-500 hover:bg-slate-800 text-sm font-medium">
@@ -121,7 +121,7 @@ export default function Sidebar() {
         <div className="flex items-center gap-2"><LogoMark className="h-8 w-8" /><h1 className="text-lg font-bold">Quot<span className="text-emerald-400">arc</span></h1></div>
         <button
           onClick={() => setMobileOpen(true)}
-          className="text-white p-2 rounded-lg hover:bg-slate-800"
+          className="text-white p-2 min-w-11 min-h-11 rounded-lg hover:bg-slate-800"
           aria-label="Open menu"
         >
           {/* Hamburger icon */}
@@ -141,7 +141,7 @@ export default function Sidebar() {
 
       {/* ── Mobile drawer ── */}
       <aside
-        className={`md:hidden fixed top-0 left-0 h-full w-72 z-50 bg-slate-900 border-r border-slate-800 p-6 flex flex-col transform transition-transform duration-300 ${
+        className={`md:hidden fixed top-0 left-0 h-full w-[min(18rem,85vw)] z-50 bg-slate-900 border-r border-slate-800 p-6 flex flex-col transform transition-transform duration-300 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

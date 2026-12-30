@@ -273,7 +273,7 @@ export default function Quotes() {
                 })}
               </p>
               <p className="mt-2 text-base font-semibold">
-                ₹{Number(quote.grand_total).toFixed(2)}
+                ₹{Number(quote.grand_total).toLocaleString("en-IN",{minimumFractionDigits:2})}
               </p>
 
               {/* Actions row */}

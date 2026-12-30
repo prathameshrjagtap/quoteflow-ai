@@ -298,7 +298,7 @@ export default function EditQuote() {
           immune to that. Page root has pb-24 so this bar never covers the
           summary / Generate / Save controls at the end of the form.
         */}
-        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 md:right-8 z-30 flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-900/95 px-3 py-2 shadow-lg shadow-black/50 backdrop-blur print:hidden">
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 sm:left-auto md:right-8 justify-between sm:justify-start z-30 flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-900/95 px-3 py-2 shadow-lg shadow-black/50 backdrop-blur print:hidden">
           <p className="text-slate-500 text-xs hidden lg:block">
             Tip: Enter in last Price adds a row.
           </p>

@@ -103,7 +103,7 @@ export default function Dashboard() {
       {planInfo?.isPro && (
         <div className="mb-6 rounded-lg border border-emerald-900 bg-emerald-950 px-4 py-3">
           <p className="text-sm text-emerald-200">
-            PRO plan active hai — unlimited quotations.
+            Pro plan active hai — unlimited quotations.
             {planInfo.proUntil &&
               ` Renewal date: ${new Date(planInfo.proUntil).toLocaleDateString("en-IN")}.`}
           </p>

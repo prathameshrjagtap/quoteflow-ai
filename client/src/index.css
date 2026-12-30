@@ -79,3 +79,16 @@ html.dark .theme-knob{transform:translateX(20px)}
 .avatar-btn{box-shadow:var(--shadow)} .avatar-btn:hover{box-shadow:var(--shadow-hover)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .quote-document{background:#ffffff!important;color:#0f172a!important}
+
+/* Mobile responsive (batch-18): 320-430 phones, 768 tablet */
+html,body{overflow-x:hidden}
+img,table{max-width:100%}
+@media (max-width:767px){
+  button,a,input,select,textarea{min-height:44px}
+  input,select,textarea{font-size:16px} /* iOS zoom rokta hai */
+  h2.text-3xl{font-size:1.5rem;line-height:2rem}
+  .avatar-menu{width:min(16rem,calc(100vw - 3rem))}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .quote-document{padding:1rem!important;overflow-x:auto}
+}
+@media (max-width:360px){ main{padding-left:.75rem!important;padding-right:.75rem!important} }
