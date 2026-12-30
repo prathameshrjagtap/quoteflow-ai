@@ -54,30 +54,30 @@ export default function Pricing() {
   return (
     <PublicLayout>
       <section className="max-w-4xl mx-auto px-4 py-14">
-        <h1 className="text-4xl font-bold text-center">Simple pricing</h1>
+        <h1 className="text-4xl font-bold text-center">Pricing, bina confusion ke</h1>
         <p className="text-slate-400 text-center mt-3">
-          Chhota kaam hai to free. Roz quotation bhejhte ho to Pro.
+          Chhota kaam hai to Free. Roz quotation bhejte hain to Pro.
         </p>
 
         <div className="grid md:grid-cols-2 gap-6 mt-10">
           <PlanCard
             name="Free"
             price="₹0"
-            period="/ hamesha"
+            period="/ mahina"
             features={FREE}
             cta={
               <Link
                 to="/register"
                 className="block text-center bg-slate-800 hover:bg-slate-700 px-6 py-3 rounded-lg font-semibold"
               >
-                Free shuru karo
+                Free shuru kijiye
               </Link>
             }
           />
           <PlanCard
             name="Pro"
             price="₹399"
-            period="/ month"
+            period="/ mahina"
             features={PRO}
             highlighted
             cta={
@@ -88,14 +88,14 @@ export default function Pricing() {
                   rel="noreferrer"
                   className="block text-center bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-lg font-semibold"
                 >
-                  WhatsApp par Pro activate karo
+                  WhatsApp par Pro activate kijiye
                 </a>
                 <p className="text-sm text-slate-300 bg-slate-950 border border-slate-800 rounded-lg p-4">
                   UPI payment ke baad WhatsApp par apna registered email
                   bhej dein — hum aapka account turant Pro kar denge.
                   <br />
                   <span className="text-slate-400">
-                    Saal bhar ka plan: ₹2,999/year (2 mahine free ke
+                    Saal bhar ka plan: ₹2,999/saal (2 mahine free ke
                     barabar). Email:{" "}
                     <a
                       href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("QuoteFlow Pro activation")}`}
@@ -111,7 +111,7 @@ export default function Pricing() {
         </div>
 
         <p className="text-slate-500 text-sm text-center mt-8">
-          Koi hidden charge nahi. Kabhi bhi band kar sakte ho — aapka data
+          Koi hidden charge nahi. Kabhi bhi band kar sakte hain — aapka data
           aapka hi rehta hai.
         </p>
       </section>

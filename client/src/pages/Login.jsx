@@ -60,7 +60,7 @@ export default function Login() {
         {/* Logo / Brand */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold">QuoteFlow AI</h1>
-          <p className="text-slate-400 mt-2">Sign in to your account</p>
+          <p className="text-slate-400 mt-2">Apne account me login kijiye</p>
         </div>
 
         <div className="bg-slate-900 p-8 rounded-xl border border-slate-800">
@@ -89,7 +89,7 @@ export default function Login() {
                   to="/forgot-password"
                   className="text-emerald-400 hover:text-emerald-300 text-xs"
                 >
-                  Forgot password?
+                  Password bhool gaye?
                 </Link>
               </div>
               <input
@@ -116,7 +116,7 @@ export default function Login() {
                 disabled={resending || !email.trim()}
                 className="w-full bg-slate-800 hover:bg-slate-700 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-medium"
               >
-                {resending ? "Sending…" : "Resend confirmation email"}
+                {resending ? "Bhej rahe hain…" : "Confirmation email dobara bhejiye"}
               </button>
             )}
 
@@ -129,20 +129,31 @@ export default function Login() {
               disabled={loading}
               className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
             >
-              {loading ? "Signing in…" : "Sign In"}
+              {loading ? "Login ho raha hai…" : "Login kijiye"}
             </button>
           </form>
 
           <p className="text-center text-slate-400 text-sm mt-6">
-            Don&apos;t have an account?{" "}
+            Account nahi hai?{" "}
             <Link
               to="/register"
               className="text-emerald-400 hover:text-emerald-300 font-medium"
             >
-              Create one
+              Free account banaiye
             </Link>
           </p>
         </div>
+        <p className="text-center text-slate-500 text-xs mt-6">
+          <Link to="/pricing" className="hover:text-slate-300">Pricing</Link>
+          {" · "}
+          <Link to="/privacy" className="hover:text-slate-300">Privacy</Link>
+          {" · "}
+          <Link to="/terms" className="hover:text-slate-300">Terms</Link>
+          {" · "}
+          <a href="mailto:rezynetech@gmail.com" className="hover:text-slate-300">
+            Support: rezynetech@gmail.com
+          </a>
+        </p>
       </div>
     </div>
   );

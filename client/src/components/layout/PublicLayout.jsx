@@ -19,18 +19,18 @@ export default function PublicLayout({ children }) {
                 to="/dashboard"
                 className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg font-medium"
               >
-                Open Dashboard
+                Dashboard kholiye
               </Link>
             ) : (
               <>
                 <Link to="/login" className="text-slate-300 hover:text-white">
-                  Sign in
+                  Login kijiye
                 </Link>
                 <Link
                   to="/register"
                   className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg font-medium"
                 >
-                  Start free
+                  Free shuru kijiye
                 </Link>
               </>
             )}
@@ -43,7 +43,7 @@ export default function PublicLayout({ children }) {
       <footer className="border-t border-slate-800">
         <div className="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
           <div>
-            <p>QuoteFlow AI — professional quotations for Indian businesses.</p>
+            <p>QuoteFlow AI — Indian businesses ke liye professional quotations.</p>
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               <a
                 href={`https://wa.me/918600540393?text=${encodeURIComponent("Namaste, QuoteFlow ke baare me jaankari chahiye.")}`}

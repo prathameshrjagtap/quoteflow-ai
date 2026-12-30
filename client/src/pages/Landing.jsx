@@ -9,18 +9,18 @@ const WHO_FOR = [
 ];
 
 const FEATURES = [
-  ["2 minute me PDF", "Customer aur items bharo, GST apne aap jud jata hai. Print-ready PDF taiyaar."],
-  ["WhatsApp par bhejo", "Ek tap me customer ko quotation ka summary WhatsApp par. PDF attach karke bhej do."],
+  ["2 minute me PDF", "Customer aur items bhariye, GST apne aap jud jayega. Print-ready PDF taiyaar."],
+  ["WhatsApp par bhejiye", "Ek tap me customer ko quotation ka summary WhatsApp par. PDF attach karke bhej dijiye."],
   ["Payment tracking", "Draft, Sent, Approved, Paid — kisne kitna diya, kis ka baki hai, sab dikhta hai."],
-  ["Sare quotes ek jagah", "Purana quotation dhundhna asaan. Customer-wise history bhi milti hai."],
+  ["Saare quotes ek jagah", "Purana quotation dhundhna asaan. Customer-wise history bhi milti hai."],
   ["Aapka naam, aapka logo", "Company naam, GSTIN aur logo har quotation par — professional pehchan."],
-  ["Phone par bhi chalta hai", "Site par khade-khade quotation banao. Koi software install nahi karna."],
+  ["Phone par bhi chalta hai", "Site par khade-khade quotation banaiye. Koi software install nahi karna."],
 ];
 
 const FAQS = [
-  ["Kya ye free hai?", "Haan, shuruaat free hai — har mahine 5 quotations bilkul free. Zyada chahiye to Pro plan ₹399/month hai."],
-  ["GST kaise lagta hai?", "Settings me apna GST rate set kar do (0, 5, 12, 18 ya 28%). Har quotation me GST apne aap calculate ho jata hai."],
-  ["Customer ko quotation kaise bhejunga?", "PDF download karke WhatsApp ya email par bhej do. App ke andar WhatsApp button summary message bhi taiyaar kar deta hai."],
+  ["Kya ye free hai?", "Haan, shuruaat free hai — har mahine 5 quotations bilkul free. Zyada chahiye to Pro plan ₹399/mahina hai."],
+  ["GST kaise lagta hai?", "Settings me apna GST rate set kar dijiye (0, 5, 12, 18 ya 28%). Har quotation me GST apne aap calculate ho jata hai."],
+  ["Customer ko quotation kaise bhejunga?", "PDF download karke WhatsApp ya email par bhej dijiye. App ke andar WhatsApp button summary message bhi taiyaar kar deta hai."],
   ["Mera data safe hai?", "Har user ka data alag aur sirf usi ko dikhta hai. Hum aapka data kisi ko bechte nahi."],
   ["Payment kaise karna hai Pro ke liye?", "UPI se. Pricing page par details hain — payment ke baad hum aapka Pro activate kar dete hain."],
 ];
@@ -79,7 +79,7 @@ export default function Landing() {
             <span className="text-emerald-400">sirf 2 minute me.</span>
           </h1>
           <p className="text-slate-300 text-lg mt-5">
-            Excel aur WhatsApp photo wala zamana gaya. Items bharo, GST apne aap
+            Excel aur WhatsApp photo wala zamana gaya. Items bhariye, GST apne aap
             lagega, aur customer ko bhejne layak saaf-suthra quotation taiyaar —
             payment status tracking ke saath.
           </p>
@@ -88,13 +88,13 @@ export default function Landing() {
               to="/register"
               className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-lg font-semibold"
             >
-              Free me shuru karo
+              Free me shuru kijiye
             </Link>
             <Link
               to="/pricing"
               className="bg-slate-800 hover:bg-slate-700 px-6 py-3 rounded-lg font-semibold"
             >
-              Pricing dekho
+              Pricing dekhiye
             </Link>
           </div>
           <p className="text-slate-500 text-sm mt-4">
@@ -142,9 +142,9 @@ export default function Landing() {
           <h2 className="text-3xl font-bold">Kaise kaam karta hai</h2>
           <ol className="grid md:grid-cols-3 gap-4 mt-8">
             {[
-              ["1. Account banao", "Email se free signup. Company naam aur GSTIN ek baar set kar do."],
-              ["2. Quotation banao", "Customer aur items bharo. Enter dabate hi naya item — 20 items bhi jaldi bhar jate hain."],
-              ["3. Bhejo aur track karo", "PDF WhatsApp par bhejo, phir status update karte raho — Sent, Approved, Paid."],
+              ["1. Account banaiye", "Email se free signup kijiye. Company naam aur GSTIN ek baar set kar dijiye."],
+              ["2. Quotation banaiye", "Customer aur items bhariye. Enter dabate hi naya item — 20 items bhi jaldi bhar jate hain."],
+              ["3. Bhejiye aur track kijiye", "PDF WhatsApp par bhejiye, phir status update karte rahiye — Sent, Approved, Paid."],
             ].map(([title, text]) => (
               <li key={title} className="bg-slate-900 border border-slate-800 rounded-xl p-5">
                 <h3 className="font-semibold text-emerald-400">{title}</h3>
@@ -168,12 +168,12 @@ export default function Landing() {
             ))}
           </div>
           <div className="text-center mt-12">
-            <p className="text-xl font-semibold">Pehla quotation aaj hi banao.</p>
+            <p className="text-xl font-semibold">Pehla quotation aaj hi banaiye.</p>
             <Link
               to="/register"
               className="inline-block mt-4 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-lg font-semibold"
             >
-              Free account banao
+              Free account banaiye
             </Link>
           </div>
         </div>

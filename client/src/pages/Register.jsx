@@ -88,22 +88,24 @@ export default function Register() {
       <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
         <div className="w-full max-w-md text-center">
           <div className="text-5xl mb-4">✉️</div>
-          <h2 className="text-2xl font-bold mb-2">Check your email</h2>
+          <h2 className="text-2xl font-bold mb-2">Apna email check kijiye</h2>
           <p className="text-slate-400">
-            We sent a confirmation link to{" "}
-            <span className="text-white font-medium">{email}</span>.
-            Click it to activate your account, then sign in.
+            Humne confirmation link{" "}
+            <span className="text-white font-medium">{email}</span> par
+            bheja hai. Us par click karke account activate kijiye, phir
+            login kijiye.
           </p>
           <p className="text-slate-400 text-sm mt-3">
-            No email yet? Check your spam/promotions folder. The link
-            expires after some time, so use the latest email.
+            Email abhi tak nahi aaya? Spam/promotions folder check
+            kijiye. Link kuch samay baad expire ho jata hai, isliye sabse
+            naya email hi use kijiye.
           </p>
           <button
             onClick={handleResend}
             disabled={resending}
             className="mt-5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 disabled:cursor-not-allowed transition-colors px-5 py-2.5 rounded-lg font-medium"
           >
-            {resending ? "Sending…" : "Resend confirmation email"}
+            {resending ? "Bhej rahe hain…" : "Confirmation email dobara bhejiye"}
           </button>
           {resendMessage && (
             <p className="text-slate-300 text-sm mt-3">{resendMessage}</p>
@@ -112,7 +114,7 @@ export default function Register() {
             to="/login"
             className="inline-block mt-6 text-emerald-400 hover:text-emerald-300 font-medium"
           >
-            Go to Sign In
+            Login page par jaiye
           </Link>
         </div>
       </div>
@@ -125,7 +127,7 @@ export default function Register() {
         {/* Brand */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold">QuoteFlow AI</h1>
-          <p className="text-slate-400 mt-2">Create your account</p>
+          <p className="text-slate-400 mt-2">Free account banaiye — har mahine 5 quotations free</p>
         </div>
 
         <div className="bg-slate-900 p-8 rounded-xl border border-slate-800">
@@ -148,7 +150,7 @@ export default function Register() {
             <div>
               <label className="block text-slate-400 text-sm mb-1">
                 Password{" "}
-                <span className="text-slate-600">(min. 6 characters)</span>
+                <span className="text-slate-600">(kam se kam 6 characters)</span>
               </label>
               <input
                 type="password"
@@ -163,7 +165,7 @@ export default function Register() {
 
             <div>
               <label className="block text-slate-400 text-sm mb-1">
-                Confirm password
+                Password dobara likhiye
               </label>
               <input
                 type="password"
@@ -187,20 +189,42 @@ export default function Register() {
               disabled={loading}
               className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
             >
-              {loading ? "Creating account…" : "Create Account"}
+              {loading ? "Account ban raha hai…" : "Account banaiye"}
             </button>
           </form>
 
           <p className="text-center text-slate-400 text-sm mt-6">
-            Already have an account?{" "}
+            Pehle se account hai?{" "}
             <Link
               to="/login"
               className="text-emerald-400 hover:text-emerald-300 font-medium"
             >
-              Sign in
+              Login kijiye
             </Link>
           </p>
+          <p className="text-center text-slate-500 text-xs mt-4">
+            Account banakar aap hamari{" "}
+            <Link to="/terms" className="hover:text-slate-300 underline">
+              Terms
+            </Link>{" "}
+            aur{" "}
+            <Link to="/privacy" className="hover:text-slate-300 underline">
+              Privacy Policy
+            </Link>{" "}
+            se sahmat hote hain.
+          </p>
         </div>
+        <p className="text-center text-slate-500 text-xs mt-6">
+          <Link to="/pricing" className="hover:text-slate-300">Pricing</Link>
+          {" · "}
+          <Link to="/privacy" className="hover:text-slate-300">Privacy</Link>
+          {" · "}
+          <Link to="/terms" className="hover:text-slate-300">Terms</Link>
+          {" · "}
+          <a href="mailto:rezynetech@gmail.com" className="hover:text-slate-300">
+            Support: rezynetech@gmail.com
+          </a>
+        </p>
       </div>
     </div>
   );
