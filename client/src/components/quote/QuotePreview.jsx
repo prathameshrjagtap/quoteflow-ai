@@ -1,5 +1,11 @@
 import { resolveTerms, resolveValidityDays, validityDate } from "../../lib/terms";
 
+const inr = (value) =>
+  `₹${Number(value || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
 export default function QuotePreview({
   settings,
   quoteId,
@@ -21,141 +27,162 @@ export default function QuotePreview({
   const displayTerms = resolveTerms(terms, s.terms);
   const displayValidityDays = resolveValidityDays(validityDays, s.validityDays);
   const validTill = validityDate(createdAt, displayValidityDays);
-  // gstRate may come as a prop (for new quotes) or be derived from stored gst/subtotal
   const displayRate = gstRate != null
     ? gstRate
     : subtotal > 0
       ? Math.round((gst / subtotal) * 100)
       : 0;
+  const quoteDate = createdAt ? new Date(createdAt) : new Date();
 
   return (
-    <div className="bg-slate-900 text-white p-8 rounded-xl border border-slate-800 mt-6">
-
-      {/* Company Header */}
-      <div className="border-b border-slate-700 pb-6 mb-6">
-        <div className="flex items-start gap-4">
+    <div className="quote-document mt-6 rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm sm:p-10">
+      {/* Company header + document title */}
+      <div className="flex flex-wrap items-start justify-between gap-6 border-b-2 border-emerald-600 pb-6">
+        <div className="flex min-w-0 items-start gap-4">
           {s.logoBase64 && (
-            <img src={s.logoBase64} alt="Company logo"
-              className="w-16 h-16 object-contain rounded shrink-0" />
+            <img
+              src={s.logoBase64}
+              alt="Company logo"
+              className="h-16 w-16 shrink-0 rounded-lg object-contain"
+            />
           )}
-          <div>
-            <h1 className="text-4xl font-bold">
+          <div className="min-w-0">
+            <h1 className="break-words text-3xl font-bold tracking-tight text-slate-900">
               {s.companyName || "Your Company Name"}
             </h1>
-            <div className="mt-2 space-y-0.5 text-slate-300 text-sm">
+            <div className="mt-2 space-y-0.5 text-sm leading-relaxed text-slate-600">
+              {s.address && <p className="whitespace-pre-line">{s.address}</p>}
               {s.companyEmail && <p>{s.companyEmail}</p>}
               {s.companyPhone && <p>{s.companyPhone}</p>}
-              {s.gstNumber    && <p>GSTIN: {s.gstNumber}</p>}
-              {s.address      && <p>{s.address}</p>}
+              {s.gstNumber && <p>GSTIN: {s.gstNumber}</p>}
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Quote Header */}
-      <div className="flex justify-between mb-8">
-        <div>
-          <h2 className="text-3xl font-bold">QUOTATION</h2>
-          <p className="text-slate-400 mt-2">
+        <div className="text-left sm:text-right">
+          <h2 className="text-3xl font-extrabold tracking-tight text-emerald-700">
+            QUOTATION
+          </h2>
+          <p className="mt-1 font-medium text-slate-600">
             {quoteNumber || `#${quoteId}`}
           </p>
-        </div>
-        <div className="text-right">
-          <p className="text-slate-400 text-sm">Date</p>
-          <p>
-            {createdAt
-              ? new Date(createdAt).toLocaleDateString("en-IN")
-              : new Date().toLocaleDateString("en-IN")}
+          <p className="mt-3 text-sm text-slate-500">
+            Date:{" "}
+            <span className="font-medium text-slate-800">
+              {quoteDate.toLocaleDateString("en-IN")}
+            </span>
           </p>
           {validTill && (
-            <p className="text-slate-400 text-sm mt-2">
-              Valid till: <span className="text-white">{validTill.toLocaleDateString("en-IN")}</span>
+            <p className="mt-1 text-sm text-slate-500">
+              Valid till:{" "}
+              <span className="font-medium text-slate-800">
+                {validTill.toLocaleDateString("en-IN")}
+              </span>
             </p>
           )}
         </div>
       </div>
 
-      {/* Customer Details */}
-      <div className="mb-8">
-        <h3 className="text-xl font-semibold mb-3">Bill To</h3>
-        <div className="space-y-1">
-          <p className="font-medium">{customerName}</p>
-          {customerEmail && <p className="text-slate-300">{customerEmail}</p>}
-          {customerPhone && <p className="text-slate-300">{customerPhone}</p>}
+      {/* Customer + validity */}
+      <div className="mt-8 flex flex-wrap justify-between gap-6">
+        <div>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            Bill To
+          </h3>
+          <p className="mt-2 text-lg font-semibold text-slate-900">{customerName}</p>
+          {customerEmail && <p className="mt-0.5 text-sm text-slate-600">{customerEmail}</p>}
+          {customerPhone && <p className="mt-0.5 text-sm text-slate-600">{customerPhone}</p>}
         </div>
+        {validTill && (
+          <div className="text-left sm:text-right">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+              Valid for
+            </h3>
+            <p className="mt-2 font-semibold text-slate-900">
+              {displayValidityDays} days
+            </p>
+            <p className="mt-0.5 text-sm text-slate-600">
+              Till {validTill.toLocaleDateString("en-IN")}
+            </p>
+          </div>
+        )}
       </div>
 
-      {/* Items Table */}
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="border-b border-slate-700">
-            <th className="text-left py-3 font-semibold">Item</th>
-            <th className="text-left py-3 font-semibold">Qty</th>
-            <th className="text-left py-3 font-semibold">Unit Price</th>
-            <th className="text-right py-3 font-semibold">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item, index) => (
-            <tr key={index} className="border-b border-slate-800">
-              <td className="py-3">{item.itemName}</td>
-              <td className="py-3">{item.quantity}</td>
-              <td className="py-3">₹{Number(item.price).toFixed(2)}</td>
-              <td className="py-3 text-right font-medium">
-                ₹{(item.quantity * item.price).toFixed(2)}
-              </td>
+      {/* Items */}
+      <div className="mt-8 overflow-x-auto">
+        <table className="w-full min-w-[520px] border-collapse text-sm">
+          <thead>
+            <tr className="bg-emerald-50 text-left text-xs uppercase tracking-wider text-emerald-900">
+              <th className="rounded-l-lg px-4 py-3 font-bold">Item</th>
+              <th className="px-4 py-3 text-center font-bold">Qty</th>
+              <th className="px-4 py-3 text-right font-bold">Rate</th>
+              <th className="rounded-r-lg px-4 py-3 text-right font-bold">Amount</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {(items || []).map((item, index) => (
+              <tr key={index} className="border-b border-slate-200">
+                <td className="px-4 py-3.5 font-medium text-slate-900">{item.itemName}</td>
+                <td className="px-4 py-3.5 text-center text-slate-700">{item.quantity}</td>
+                <td className="px-4 py-3.5 text-right tabular-nums text-slate-700">
+                  {inr(item.price)}
+                </td>
+                <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-slate-900">
+                  {inr(Number(item.quantity || 0) * Number(item.price || 0))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {/* Totals */}
-      <div className="mt-8 ml-auto max-w-xs space-y-3">
-        <div className="flex justify-between text-slate-300">
+      <div className="mt-6 ml-auto w-full max-w-xs space-y-2.5 text-sm">
+        <div className="flex justify-between text-slate-600">
           <span>Subtotal</span>
-          <span>₹{Number(subtotal).toFixed(2)}</span>
+          <span className="tabular-nums">{inr(subtotal)}</span>
         </div>
-        {Number(gst) > 0 && (
-          <div className="flex justify-between text-slate-300">
-            <span>GST ({displayRate}%)</span>
-            <span>₹{Number(gst).toFixed(2)}</span>
-          </div>
-        )}
-        {Number(gst) === 0 && displayRate === 0 && (
-          <div className="flex justify-between text-slate-500 text-sm">
-            <span>GST (0% — Exempt)</span>
-            <span>₹0.00</span>
-          </div>
-        )}
-        <div className="border-t border-slate-700 pt-3 flex justify-between text-2xl font-bold">
-          <span>Grand Total</span>
-          <span className="text-green-400">₹{Number(grandTotal).toFixed(2)}</span>
+        <div className="flex justify-between text-slate-600">
+          <span>{Number(gst) > 0 ? `GST (${displayRate}%)` : "GST (0% — Exempt)"}</span>
+          <span className="tabular-nums">{inr(gst)}</span>
+        </div>
+        <div className="flex items-baseline justify-between border-t-2 border-slate-900 pt-3">
+          <span className="text-base font-bold text-slate-900">Grand Total</span>
+          <span className="text-2xl font-extrabold tabular-nums text-emerald-700">
+            {inr(grandTotal)}
+          </span>
         </div>
       </div>
 
-      {/* AI Summary */}
       {aiSummary && (
-        <div className="mt-8 pt-6 border-t border-slate-700">
-          <h3 className="text-base font-semibold mb-2">Quote Summary</h3>
-          <p className="text-slate-300 text-sm leading-relaxed">{aiSummary}</p>
+        <div className="mt-8 rounded-lg border-l-4 border-emerald-600 bg-emerald-50 p-4">
+          <h3 className="text-sm font-bold text-emerald-900">Quote Summary</h3>
+          <p className="mt-1 text-sm leading-relaxed text-slate-700">{aiSummary}</p>
         </div>
       )}
 
-      {/* Terms & Conditions */}
-      <div className="mt-10 pt-6 border-t border-slate-700">
-        <h3 className="text-base font-semibold mb-2">Terms &amp; Conditions</h3>
-        <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-line">{displayTerms}</p>
+      {/* Terms */}
+      <div className="quote-terms mt-10 border-t border-slate-200 pt-6">
+        <h3 className="text-sm font-bold uppercase tracking-widest text-emerald-700">
+          Terms &amp; Conditions
+        </h3>
+        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">
+          {displayTerms}
+        </p>
         {validTill && (
-          <p className="text-slate-400 text-sm mt-3">
-            Ye quotation {validTill.toLocaleDateString("en-IN")} tak valid hai ({displayValidityDays} din).
+          <p className="mt-3 text-sm text-slate-500">
+            Ye quotation {validTill.toLocaleDateString("en-IN")} tak valid hai (
+            {displayValidityDays} din).
           </p>
         )}
       </div>
 
       {/* Footer */}
-      <div className="border-t border-slate-700 mt-10 pt-6 text-center text-slate-400">
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-5 text-sm text-slate-500">
         <p>Thank you for your business.</p>
-        <p className="mt-1 text-sm">Generated with QuoteFlow</p>
+        <p>
+          Generated with <span className="font-semibold text-emerald-700">QuoteFlow</span>
+        </p>
       </div>
     </div>
   );

@@ -1,1 +1,38 @@
 @import "tailwindcss";
+
+/* Quotation document: always a clean white A4 sheet, on screen and in print. */
+.quote-document {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  .quote-document {
+    margin: 0 !important;
+    width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .quote-document table {
+    min-width: 0 !important;
+  }
+
+  .quote-document tr,
+  .quote-document .quote-terms {
+    break-inside: avoid;
+  }
+
+  .quote-document thead {
+    display: table-header-group;
+  }
+}
