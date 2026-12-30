@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { fetchSettings, saveSettings } from "../lib/db";
 import { normalizeSettings } from "../lib/normalizeSettings";
+import { DEFAULT_TERMS } from "../lib/terms";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[6-9]\d{9}$/;
@@ -18,6 +19,8 @@ export default function Settings() {
   const [gstRate, setGstRate] = useState(18);
   const [address, setAddress] = useState("");
   const [logoBase64, setLogoBase64] = useState("");
+  const [terms, setTerms] = useState("");
+  const [validityDays, setValidityDays] = useState(15);
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -39,6 +42,8 @@ export default function Settings() {
           setGstRate(s.gstRate);
           setAddress(s.address);
           setLogoBase64(s.logoBase64);
+          setTerms(s.terms || "");
+          setValidityDays(s.validityDays || 15);
           cacheToLocalStorage(s);
         }
       } catch (err) {
@@ -83,6 +88,8 @@ export default function Settings() {
       errors.companyPhone = "Enter a valid 10-digit Indian mobile number.";
     if (gstNumber.trim() && !GST_REGEX.test(gstNumber.trim().toUpperCase()))
       errors.gstNumber = "Enter a valid 15-character GSTIN (e.g. 22AAAAA0000A1Z5).";
+    if (!(Number(validityDays) >= 1 && Number(validityDays) <= 365))
+      errors.validityDays = "Validity 1 se 365 din ke beech rakhein.";
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -100,6 +107,8 @@ export default function Settings() {
       gstRate: Number(gstRate),
       address,
       logoBase64,
+      terms,
+      validityDays: Number(validityDays) || 15,
     };
 
     try {
@@ -253,6 +262,30 @@ export default function Settings() {
               <textarea placeholder="123 MG Road, Pune, Maharashtra 411001"
                 value={address} onChange={(e) => setAddress(e.target.value)}
                 rows={3} className={inputClass + " resize-none"} />
+            </div>
+          </div>
+        </div>
+
+        {/* Default Terms */}
+        <div className="bg-slate-900 p-6 rounded-xl border border-slate-800">
+          <h3 className="text-lg font-semibold mb-1">Quotation Terms &amp; Validity</h3>
+          <p className="text-slate-500 text-sm mb-4">
+            Ye terms har quotation PDF ke neeche apne aap aayenge. Khaali chhoda to QuoteFlow ke default terms lagenge. Kisi ek quotation ke liye Create/Edit page par alag terms bhi de sakte hain.
+          </p>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-slate-400 text-sm mb-1">Default Terms &amp; Conditions <span className="text-slate-600">(payment terms sahit)</span></label>
+              <textarea placeholder={DEFAULT_TERMS} value={terms}
+                onChange={(e) => setTerms(e.target.value)} rows={6}
+                className={inputClass + " resize-y"} />
+            </div>
+            <div className="max-w-xs">
+              <label className="block text-slate-400 text-sm mb-1">Quotation validity (din)</label>
+              <input type="number" min="1" max="365" value={validityDays}
+                onChange={(e) => setValidityDays(e.target.value)}
+                className={fieldErrors.validityDays ? inputErrorClass : inputClass} />
+              {fieldErrors.validityDays && <p className="text-red-400 text-xs mt-1">{fieldErrors.validityDays}</p>}
+              <p className="text-slate-600 text-xs mt-1">PDF par "Valid till" date apne aap banegi.</p>
             </div>
           </div>
         </div>

@@ -28,6 +28,8 @@ export default function EditQuote() {
   const [saveError, setSaveError] = useState("");
   const [showPreview, setShowPreview] = useState(false);
   const [savedQuote, setSavedQuote] = useState(null);
+  const [terms, setTerms] = useState("");
+  const [validityDays, setValidityDays] = useState("");
 
   const handlePrint = useReactToPrint({
     contentRef: quoteRef,
@@ -51,6 +53,8 @@ export default function EditQuote() {
         setCustomerName(quote.customer_name);
         setCustomerEmail(quote.customer_email);
         setCustomerPhone(quote.customer_phone);
+        setTerms(quote.terms || "");
+        setValidityDays(quote.validity_days ?? "");
         setItems(
           quote.items && quote.items.length > 0
             ? quote.items
@@ -138,6 +142,8 @@ export default function EditQuote() {
         subtotal,
         gst,
         grandTotal,
+        terms: terms.trim() || settings?.terms || "",
+        validityDays: validityDays || settings?.validityDays || 15,
       });
       setSavedQuote(updated);
       setShowPreview(true);
@@ -332,6 +338,21 @@ export default function EditQuote() {
         </div>
       </div>
 
+      {/* Terms override */}
+      <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
+        <h3 className="text-xl font-semibold mb-1">Terms &amp; Validity <span className="text-slate-500 text-sm font-normal">(optional)</span></h3>
+        <p className="text-slate-500 text-sm mb-4">Khaali chhoda to Settings wale default terms aur validity lagenge. Sirf is quotation ke liye badalna ho to yahan likhein.</p>
+        <textarea placeholder="Is quotation ke khaas terms — jaise 60% advance, baaki delivery par..." value={terms}
+          onChange={(e) => setTerms(e.target.value)} rows={4}
+          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500 resize-y" />
+        <div className="max-w-xs mt-4">
+          <label className="block text-slate-400 text-sm mb-1">Validity (din)</label>
+          <input type="number" min="1" max="365" placeholder={String(settings?.validityDays || 15)} value={validityDays}
+            onChange={(e) => setValidityDays(e.target.value)}
+            className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
       {/* Save */}
       <div className="mt-6 flex items-center gap-4">
         <button
@@ -378,6 +399,8 @@ export default function EditQuote() {
               subtotal={Number(savedQuote.subtotal)}
               gst={Number(savedQuote.gst)}
               grandTotal={Number(savedQuote.grand_total)}
+              terms={savedQuote.terms ?? terms}
+              validityDays={savedQuote.validity_days ?? validityDays}
             />
           </div>
           <button

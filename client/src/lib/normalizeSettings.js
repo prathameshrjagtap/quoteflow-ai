@@ -17,5 +17,9 @@ export function normalizeSettings(raw) {
                 : 18,
     address:      raw.address       ?? "",
     logoBase64:   raw.logo_base64   ?? raw.logoBase64   ?? "",
+    terms:        raw.terms         ?? "",
+    validityDays: raw.validity_days != null ? Number(raw.validity_days)
+                : raw.validityDays  != null ? Number(raw.validityDays)
+                : 15,
   };
 }

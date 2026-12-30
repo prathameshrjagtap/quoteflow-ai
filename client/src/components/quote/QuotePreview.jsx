@@ -1,3 +1,5 @@
+import { resolveTerms, resolveValidityDays, validityDate } from "../../lib/terms";
+
 export default function QuotePreview({
   settings,
   quoteId,
@@ -11,9 +13,14 @@ export default function QuotePreview({
   gst,
   grandTotal,
   gstRate,
+  terms,
+  validityDays,
   aiSummary,
 }) {
   const s = settings || {};
+  const displayTerms = resolveTerms(terms, s.terms);
+  const displayValidityDays = resolveValidityDays(validityDays, s.validityDays);
+  const validTill = validityDate(createdAt, displayValidityDays);
   // gstRate may come as a prop (for new quotes) or be derived from stored gst/subtotal
   const displayRate = gstRate != null
     ? gstRate
@@ -60,6 +67,11 @@ export default function QuotePreview({
               ? new Date(createdAt).toLocaleDateString("en-IN")
               : new Date().toLocaleDateString("en-IN")}
           </p>
+          {validTill && (
+            <p className="text-slate-400 text-sm mt-2">
+              Valid till: <span className="text-white">{validTill.toLocaleDateString("en-IN")}</span>
+            </p>
+          )}
         </div>
       </div>
 
@@ -128,6 +140,17 @@ export default function QuotePreview({
           <p className="text-slate-300 text-sm leading-relaxed">{aiSummary}</p>
         </div>
       )}
+
+      {/* Terms & Conditions */}
+      <div className="mt-10 pt-6 border-t border-slate-700">
+        <h3 className="text-base font-semibold mb-2">Terms &amp; Conditions</h3>
+        <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-line">{displayTerms}</p>
+        {validTill && (
+          <p className="text-slate-400 text-sm mt-3">
+            Ye quotation {validTill.toLocaleDateString("en-IN")} tak valid hai ({displayValidityDays} din).
+          </p>
+        )}
+      </div>
 
       {/* Footer */}
       <div className="border-t border-slate-700 mt-10 pt-6 text-center text-slate-400">

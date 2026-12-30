@@ -16,6 +16,8 @@ create table if not exists public.quotes (
   gst         numeric(12,2) not null default 0,
   grand_total numeric(12,2) not null default 0,
   status      text not null default 'Draft' check (status in ('Draft', 'Sent', 'Approved', 'Paid')),
+  terms       text,
+  validity_days integer check (validity_days is null or validity_days between 1 and 365),
   created_at  timestamptz not null default now(),
   unique (user_id, quote_number)
 );
@@ -59,6 +61,8 @@ create table if not exists public.settings (
   address       text not null default '',
   logo_base64   text not null default '',
   gst_rate      numeric(5,2) not null default 18,
+  terms         text not null default '',
+  validity_days integer not null default 15 check (validity_days between 1 and 365),
   updated_at    timestamptz not null default now()
 );
 
@@ -268,3 +272,18 @@ revoke all on function public.admin_revoke_pro(text) from public, anon;
 grant execute on function public.admin_list_users() to authenticated;
 grant execute on function public.admin_activate_pro(text, integer) to authenticated;
 grant execute on function public.admin_revoke_pro(text) to authenticated;
+
+
+-- ============================================================
+-- BATCH 12: quotation terms & validity (existing databases)
+-- Run this once in Supabase SQL Editor BEFORE deploying batch-12.
+-- ============================================================
+alter table public.settings
+  add column if not exists terms text not null default '',
+  add column if not exists validity_days integer not null default 15
+    check (validity_days between 1 and 365);
+
+alter table public.quotes
+  add column if not exists terms text,
+  add column if not exists validity_days integer
+    check (validity_days is null or validity_days between 1 and 365);

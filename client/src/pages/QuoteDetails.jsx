@@ -227,6 +227,8 @@ export default function QuoteDetails() {
             subtotal={Number(quote.subtotal)}
             gst={Number(quote.gst)}
             grandTotal={Number(quote.grand_total)}
+            terms={quote.terms}
+            validityDays={quote.validity_days}
           />
         </div>
       </div>

@@ -30,6 +30,8 @@ export default function CreateQuote() {
   // Prevent duplicate quote creation
   const [quoteGenerated, setQuoteGenerated] = useState(false);
   const [planInfo, setPlanInfo] = useState(null);
+  const [terms, setTerms] = useState("");
+  const [validityDays, setValidityDays] = useState("");
 
   // AI state
   const [aiSummary, setAiSummary] = useState("");
@@ -220,6 +222,10 @@ export default function CreateQuote() {
         subtotal,
         gst,
         grandTotal,
+        // Snapshot resolved terms/validity so later Settings changes
+        // do not rewrite an already-sent quotation.
+        terms: terms.trim() || businessSettings?.terms || "",
+        validityDays: validityDays || businessSettings?.validityDays || 15,
       });
 
       await upsertCustomer(user.id, {
@@ -578,6 +584,21 @@ export default function CreateQuote() {
         </div>
       </div>
 
+      {/* Terms override */}
+      <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
+        <h3 className="text-xl font-semibold mb-1">Terms &amp; Validity <span className="text-slate-500 text-sm font-normal">(optional)</span></h3>
+        <p className="text-slate-500 text-sm mb-4">Khaali chhoda to Settings wale default terms aur validity lagenge. Sirf is quotation ke liye badalna ho to yahan likhein.</p>
+        <textarea placeholder="Is quotation ke khaas terms — jaise 60% advance, baaki delivery par..." value={terms}
+          onChange={(e) => setTerms(e.target.value)} rows={4}
+          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500 resize-y" />
+        <div className="max-w-xs mt-4">
+          <label className="block text-slate-400 text-sm mb-1">Validity (din)</label>
+          <input type="number" min="1" max="365" placeholder={String(businessSettings?.validityDays || 15)} value={validityDays}
+            onChange={(e) => setValidityDays(e.target.value)}
+            className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
       {/* AI Quote Summary — only rendered when key is present */}
       {AI_ENABLED && (
         <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
@@ -673,6 +694,8 @@ export default function CreateQuote() {
               subtotal={generatedQuote.subtotal}
               gst={generatedQuote.gst}
               grandTotal={generatedQuote.grand_total}
+              terms={generatedQuote.terms ?? terms}
+              validityDays={generatedQuote.validity_days ?? validityDays}
               aiSummary={aiSummary}
             />
           </div>

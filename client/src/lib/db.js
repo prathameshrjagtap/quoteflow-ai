@@ -4,6 +4,19 @@
  */
 import { supabase } from "./supabase";
 
+function isMissingTermsColumn(error) {
+  const msg = String(error?.message || error?.details || "");
+  return error?.code === "PGRST204" || /terms|validity_days/.test(msg) && /column|schema cache/.test(msg);
+}
+function stripTerms(payload) {
+  const { terms, validity_days, ...rest } = payload;
+  return rest;
+}
+function cleanValidity(days) {
+  const n = Number(days);
+  return Number.isFinite(n) && n > 0 ? Math.min(365, Math.round(n)) : null;
+}
+
 function validateItems(items) {
   if (!Array.isArray(items) || items.length === 0) {
     throw new Error("Add at least one item.");
@@ -55,23 +68,25 @@ export async function createQuote(userId, quoteData) {
   const nextNumber = (count ?? 0) + 1;
   const quoteNumber = `QT-${String(nextNumber).padStart(4, "0")}`;
 
-  const { data, error } = await supabase
-    .from("quotes")
-    .insert({
-      user_id: userId,
-      quote_number: quoteNumber,
-      customer_name: quoteData.customerName,
-      customer_email: quoteData.customerEmail,
-      customer_phone: quoteData.customerPhone,
-      items: quoteData.items,
-      subtotal: quoteData.subtotal,
-      gst: quoteData.gst,
-      grand_total: quoteData.grandTotal,
-      status: "Draft",
-    })
-    .select()
-    .single();
-
+  const payload = {
+    user_id: userId,
+    quote_number: quoteNumber,
+    customer_name: quoteData.customerName,
+    customer_email: quoteData.customerEmail,
+    customer_phone: quoteData.customerPhone,
+    items: quoteData.items,
+    subtotal: quoteData.subtotal,
+    gst: quoteData.gst,
+    grand_total: quoteData.grandTotal,
+    terms: (quoteData.terms || "").trim() || null,
+    validity_days: cleanValidity(quoteData.validityDays),
+    status: "Draft",
+  };
+  let { data, error } = await supabase.from("quotes").insert(payload).select().single();
+  if (error && isMissingTermsColumn(error)) {
+    // Batch-12 SQL not run yet: save the quote anyway, PDF uses default terms.
+    ({ data, error } = await supabase.from("quotes").insert(stripTerms(payload)).select().single());
+  }
   if (error) throw error;
   return data;
 }
@@ -87,21 +102,21 @@ export async function updateQuoteStatus(id, status) {
 
 export async function updateQuote(id, quoteData) {
   validateItems(quoteData.items);
-  const { data, error } = await supabase
-    .from("quotes")
-    .update({
-      customer_name: quoteData.customerName,
-      customer_email: quoteData.customerEmail,
-      customer_phone: quoteData.customerPhone,
-      items: quoteData.items,
-      subtotal: quoteData.subtotal,
-      gst: quoteData.gst,
-      grand_total: quoteData.grandTotal,
-    })
-    .eq("id", id)
-    .select()
-    .single();
-
+  const payload = {
+    customer_name: quoteData.customerName,
+    customer_email: quoteData.customerEmail,
+    customer_phone: quoteData.customerPhone,
+    items: quoteData.items,
+    subtotal: quoteData.subtotal,
+    gst: quoteData.gst,
+    grand_total: quoteData.grandTotal,
+    terms: (quoteData.terms || "").trim() || null,
+    validity_days: cleanValidity(quoteData.validityDays),
+  };
+  let { data, error } = await supabase.from("quotes").update(payload).eq("id", id).select().single();
+  if (error && isMissingTermsColumn(error)) {
+    ({ data, error } = await supabase.from("quotes").update(stripTerms(payload)).eq("id", id).select().single());
+  }
   if (error) throw error;
   return data;
 }
@@ -219,23 +234,23 @@ export async function fetchSettings(userId) {
 }
 
 export async function saveSettings(userId, settings) {
-  const { error } = await supabase
-    .from("settings")
-    .upsert(
-      {
-        user_id: userId,
-        company_name: settings.companyName,
-        company_email: settings.companyEmail,
-        company_phone: settings.companyPhone,
-        gst_number: settings.gstNumber,
-        gst_rate: settings.gstRate,
-        address: settings.address,
-        logo_base64: settings.logoBase64,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id" }
-    );
-
+  const payload = {
+    user_id: userId,
+    company_name: settings.companyName,
+    company_email: settings.companyEmail,
+    company_phone: settings.companyPhone,
+    gst_number: settings.gstNumber,
+    gst_rate: settings.gstRate,
+    address: settings.address,
+    logo_base64: settings.logoBase64,
+    terms: (settings.terms || "").trim(),
+    validity_days: cleanValidity(settings.validityDays) ?? 15,
+    updated_at: new Date().toISOString(),
+  };
+  let { error } = await supabase.from("settings").upsert(payload, { onConflict: "user_id" });
+  if (error && isMissingTermsColumn(error)) {
+    ({ error } = await supabase.from("settings").upsert(stripTerms(payload), { onConflict: "user_id" }));
+  }
   if (error) throw error;
 }
 
