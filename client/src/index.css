@@ -36,3 +36,20 @@
     display: table-header-group;
   }
 }
+
+/* Light theme (default): dark component classes stay; html.light remaps
+   the app shell to the light palette. Quotation document stays white. */
+html.light body { background: #f7faf8; }
+html.light .bg-slate-950, html.light .bg-slate-900 { background-color: #f7faf8 !important; }
+html.light aside.bg-slate-900, html.light .bg-slate-800 { background-color: #ffffff !important; }
+html.light .bg-slate-700 { background-color: #e7f5ee !important; }
+html.light .border-slate-800, html.light .border-slate-700 { border-color: #dce8e1 !important; }
+html.light .text-white { color: #12312a !important; }
+html.light .text-slate-300, html.light .text-slate-400 { color: #475569 !important; }
+html.light .hover\:bg-slate-800:hover { background-color: #e7f5ee !important; }
+html.light .hover\:text-white:hover { color: #12312a !important; }
+html.light input, html.light select, html.light textarea { background-color: #ffffff !important; color: #12312a !important; border-color: #cbd5e1 !important; }
+/* Coloured buttons keep white text in light mode */
+html.light .bg-emerald-600, html.light .bg-emerald-700, html.light .bg-red-600, html.light .bg-green-600 { color: #ffffff !important; }
+html.light .bg-emerald-600 *, html.light .bg-emerald-700 *, html.light .bg-red-600 * { color: #ffffff !important; }
+.quote-document { background: #ffffff !important; color: #0f172a !important; }
