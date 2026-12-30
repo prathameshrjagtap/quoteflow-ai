@@ -96,13 +96,29 @@ export default function Landing() {
             >
               Pricing dekhiye
             </Link>
+            <a
+              href="/sample-quotation.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border border-emerald-600 text-emerald-400 hover:bg-emerald-600/10 px-6 py-3 rounded-lg font-semibold"
+            >
+              Sample quotation dekhiye
+            </a>
           </div>
           <p className="text-slate-500 text-sm mt-4">
             Har mahine 5 quotations free · Card nahi chahiye
           </p>
         </div>
-        <div className="flex justify-center">
+        <div className="flex flex-col items-center gap-3">
           <SampleQuote />
+          <a
+            href="/sample-quotation.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-emerald-400 hover:text-emerald-300 underline underline-offset-4"
+          >
+            Asli sample PDF dekhiye — QuoteFlow se bana hua
+          </a>
         </div>
       </section>
 
