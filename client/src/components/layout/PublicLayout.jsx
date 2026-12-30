@@ -104,6 +104,16 @@ export default function PublicLayout({ children }) {
               </a>
             </li>
             <li>
+              <a
+                href="/user-guide.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={footerLink}
+              >
+                User guide dekhiye
+              </a>
+            </li>
+            <li>
               <Link to="/register" className={footerLink}>
                 Free account banaiye
               </Link>

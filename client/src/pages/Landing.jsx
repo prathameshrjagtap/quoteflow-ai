@@ -165,6 +165,15 @@ export default function Landing() {
             <Link to="/pricing" className="text-emerald-800 font-medium underline underline-offset-4">
               Pricing dekhiye
             </Link>
+            {" · "}
+            <a
+              href="/user-guide.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-800 font-medium underline underline-offset-4"
+            >
+              User guide dekhiye
+            </a>
           </p>
         </div>
 
