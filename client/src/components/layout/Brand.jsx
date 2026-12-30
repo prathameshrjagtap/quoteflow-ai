@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-/* QuoteFlow logo mark: a document sheet with a folded corner and
+/* Quotarc logo mark: a document sheet with a folded corner and
    three quotation lines, inside a rounded green tile. */
 export function LogoMark({ className = "h-9 w-9" }) {
   return (
@@ -27,7 +27,7 @@ export default function Brand({ dark = false, className = "" }) {
           dark ? "text-white" : "text-slate-900"
         }`}
       >
-        Quote<span className="text-emerald-700">Flow</span>
+        Quot<span className="text-emerald-700">arc</span>
       </span>
     </Link>
   );

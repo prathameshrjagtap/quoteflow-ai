@@ -3,7 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import Brand from "./Brand";
 
 const WHATSAPP_LINK = `https://wa.me/918600540393?text=${encodeURIComponent(
-  "Namaste, QuoteFlow ke baare me jaankari chahiye."
+  "Namaste, Quotarc ke baare me jaankari chahiye."
 )}`;
 const CONTACT_EMAIL = "rezynetech@gmail.com";
 
@@ -162,7 +162,7 @@ export default function PublicLayout({ children }) {
 
         <div className="border-t border-slate-800">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>© {new Date().getFullYear()} QuoteFlow. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Quotarc. All rights reserved.</p>
             <p>Quotation banaiye. PDF bhejiye. Payment track kijiye.</p>
           </div>
         </div>

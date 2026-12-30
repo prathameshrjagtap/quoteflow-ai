@@ -174,7 +174,7 @@ export default function QuotePrintTemplate({
         fontSize: "12px",
       }}>
         <div>Thank you for your business.</div>
-        <div style={{ marginTop: "4px" }}>Generated with QuoteFlow</div>
+        <div style={{ marginTop: "4px" }}>Generated with Quotarc</div>
       </div>
     </div>
   );

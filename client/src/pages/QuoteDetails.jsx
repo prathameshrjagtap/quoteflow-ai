@@ -41,7 +41,7 @@ export default function QuoteDetails() {
     contentRef: quoteRef,
     documentTitle: (() => {
       if (!quote) return "Quote";
-      const company = settings?.companyName || "QuoteFlow";
+      const company = settings?.companyName || "Quotarc";
       const num = quote.quote_number || `#${quote.id}`;
       return `${company}_${num}_${quote.customer_name}`;
     })(),

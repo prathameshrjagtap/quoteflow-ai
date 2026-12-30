@@ -127,7 +127,7 @@ export default function Dashboard() {
           {totalQuotes === 0 && (
             <div className="mt-8 rounded-xl border border-slate-800 bg-slate-900 p-6">
               <h3 className="text-xl font-semibold mb-3">
-                Welcome to QuoteFlow 👋
+                Welcome to Quotarc 👋
               </h3>
 
               <p className="text-slate-400 mb-6">

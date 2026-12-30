@@ -270,7 +270,7 @@ export default function Settings() {
         <div className="bg-slate-900 p-6 rounded-xl border border-slate-800">
           <h3 className="text-lg font-semibold mb-1">Quotation Terms &amp; Validity</h3>
           <p className="text-slate-500 text-sm mb-4">
-            Ye terms har quotation PDF ke neeche apne aap aayenge. Khaali chhoda to QuoteFlow ke default terms lagenge. Kisi ek quotation ke liye Create/Edit page par alag terms bhi de sakte hain.
+            Ye terms har quotation PDF ke neeche apne aap aayenge. Khaali chhoda to Quotarc ke default terms lagenge. Kisi ek quotation ke liye Create/Edit page par alag terms bhi de sakte hain.
           </p>
           <div className="space-y-4">
             <div>

@@ -34,7 +34,7 @@ export default function EditQuote() {
   const handlePrint = useReactToPrint({
     contentRef: quoteRef,
     documentTitle: savedQuote
-      ? `QuoteFlow_${savedQuote.quote_number}_${savedQuote.customer_name}`
+      ? `Quotarc_${savedQuote.quote_number}_${savedQuote.customer_name}`
       : "Quotation",
   });
 

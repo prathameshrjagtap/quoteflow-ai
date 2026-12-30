@@ -181,7 +181,7 @@ export default function QuotePreview({
       <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-5 text-sm text-slate-500">
         <p>Thank you for your business.</p>
         <p>
-          Generated with <span className="font-semibold text-emerald-700">QuoteFlow</span>
+          Generated with <span className="font-semibold text-emerald-700">Quotarc</span>
         </p>
       </div>
     </div>

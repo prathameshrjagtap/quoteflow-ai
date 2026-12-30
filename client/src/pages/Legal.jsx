@@ -41,7 +41,7 @@ export function Terms() {
     <LegalPage
       title="Terms of Use"
       sections={[
-        ["Service", "QuoteFlow quotation banane, PDF download karne aur payment status track karne ka tool hai. Ye accounting ya tax advice nahi deta — GST rates aur amounts ki sahi jaankari bharna aapki zimmedari hai."],
+        ["Service", "Quotarc quotation banane, PDF download karne aur payment status track karne ka tool hai. Ye accounting ya tax advice nahi deta — GST rates aur amounts ki sahi jaankari bharna aapki zimmedari hai."],
         ["Account", "Account ki suraksha aapki zimmedari hai. Apna password kisi ke saath share na karein."],
         ["Free aur Pro plan", "Free plan me har mahine 5 quotations milte hain. Pro plan ₹399/mahina ya ₹2,999/saal hai, UPI payment par activate hota hai. Plan ki fees wapas nahi hoti, lekin aap kabhi bhi renew na karke band kar sakte hain."],
         ["Sahi istemal", "App ka istemal kisi galat ya gair-kanooni kaam ke liye na karein. Dusre ke data tak pahunchne ki koshish karne par account band ho sakta hai."],

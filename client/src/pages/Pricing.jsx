@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import PublicLayout from "../components/layout/PublicLayout";
 
 const WHATSAPP_PRO = `https://wa.me/918600540393?text=${encodeURIComponent(
-  "Namaste, mujhe QuoteFlow Pro activate karna hai. Mera registered email: "
+  "Namaste, mujhe Quotarc Pro activate karna hai. Mera registered email: "
 )}`;
 const CONTACT_EMAIL = "rezynetech@gmail.com";
 
@@ -96,7 +96,7 @@ export default function Pricing() {
                     Saal bhar ka plan: ₹2,999/saal (2 mahine free ke
                     barabar). Email:{" "}
                     <a
-                      href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("QuoteFlow Pro activation")}`}
+                      href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Quotarc Pro activation")}`}
                       className="text-emerald-800 font-medium underline underline-offset-2"
                     >
                       {CONTACT_EMAIL}

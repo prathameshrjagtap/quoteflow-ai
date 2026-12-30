@@ -106,7 +106,7 @@ function SampleQuote() {
         </tbody>
       </table>
 
-      <p className="text-xs text-slate-400 mt-6">QuoteFlow se bana sample</p>
+      <p className="text-xs text-slate-400 mt-6">Quotarc se bana sample</p>
     </div>
   );
 }
@@ -135,8 +135,8 @@ export default function Landing() {
             Contractors · Interiors · Freelancers · Sellers
           </p>
           <h1 className="text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight leading-[1.08] mt-7">
-            Professional quotation.
-            <span className="block text-emerald-700 mt-2">Sirf 2 minute me.</span>
+            Quotarc — quotation PDF,
+            <span className="block text-emerald-700 mt-2">sirf 2 minute me.</span>
           </h1>
           <p className="text-slate-600 text-lg sm:text-xl leading-relaxed mt-7 max-w-xl">
             Items bhariye. PDF banaiye. WhatsApp par bhejiye.

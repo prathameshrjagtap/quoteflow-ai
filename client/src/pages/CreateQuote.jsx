@@ -279,7 +279,7 @@ export default function CreateQuote() {
           <a
             className="inline-block mt-3 bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg font-medium text-white"
             href={`https://wa.me/918600540393?text=${encodeURIComponent(
-              "Namaste, mujhe QuoteFlow Pro activate karna hai. Mera registered email: " +
+              "Namaste, mujhe Quotarc Pro activate karna hai. Mera registered email: " +
                 (user?.email || "")
             )}`}
             target="_blank"

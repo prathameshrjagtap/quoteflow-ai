@@ -1,5 +1,5 @@
 /**
- * QuoteFlow — Supabase data service
+ * Quotarc — Supabase data service
  * All database operations live here. Pages import from this file, never call supabase directly.
  */
 import { supabase } from "./supabase";
