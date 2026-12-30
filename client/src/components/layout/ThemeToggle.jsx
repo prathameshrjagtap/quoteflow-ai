@@ -23,9 +23,11 @@ export default function ThemeToggle({ className = "" }) {
     setTheme(next);
   };
   return (
-    <button type="button" onClick={toggle} aria-label="Theme badliye"
-      className={`px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:text-emerald-400 transition-colors ${className}`}>
-      {theme === "light" ? "🌙 Dark" : "☀️ Light"}
+    <button type="button" onClick={toggle} role="switch" aria-checked={theme === "dark"}
+      aria-label="Theme badliye" title="Light / Dark theme"
+      className={`theme-switch text-sm font-semibold ${className}`}>
+      <span className="theme-track"><span className="theme-knob">{theme === "light" ? "☀️" : "🌙"}</span></span>
+      {theme === "light" ? "Light" : "Dark"}
     </button>
   );
 }

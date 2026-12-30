@@ -10,6 +10,7 @@ export default function Sidebar() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [planInfo, setPlanInfo] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -68,38 +69,34 @@ export default function Sidebar() {
       </nav>
 
       {user && (
-        <div className="mt-6 pt-6 border-t border-slate-800">
-          {planInfo && (
-            <div className="mb-3">
-              <span
-                className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${
-                  planInfo.isPro
-                    ? "bg-emerald-600 text-white"
-                    : "bg-slate-800 text-slate-300"
-                }`}
-              >
-                {planInfo.isPro ? "PRO plan" : "Free plan"}
-              </span>
-              {!planInfo.isPro && (
-                <p className="text-slate-400 text-xs mt-2">
-                  Is mahine: {planInfo.usedThisMonth}/{planInfo.limit} quotations
-                </p>
-              )}
-            </div>
-          )}
-          <p
-            className="text-slate-400 text-xs truncate mb-3"
-            title={user.email}
-          >
-            {user.email}
-          </p>
-          <ThemeToggle className="w-full text-left mb-2" />
-          <button
-            onClick={handleSignOut}
-            className="w-full text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-red-400 transition-colors text-sm"
-          >
-            Sign Out
+        <div className="mt-6 pt-6 border-t border-slate-800 relative">
+          <ThemeToggle className="mb-3" />
+          <button type="button" onClick={() => setMenuOpen(!menuOpen)}
+            aria-haspopup="menu" aria-expanded={menuOpen} title={user.email}
+            className="avatar-btn flex items-center gap-3 w-full px-2 py-2 rounded-xl hover:bg-slate-800 text-left">
+            <span className="h-10 w-10 rounded-full bg-emerald-600 text-white grid place-items-center font-bold text-lg flex-none">
+              {(user.email || "?")[0].toUpperCase()}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold truncate">{(user.email || "").split("@")[0]}</span>
+              <span className="block text-xs text-slate-400">{planInfo?.isPro ? "PRO plan" : "Free plan"} ▾</span>
+            </span>
           </button>
+          {menuOpen && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
+              <div role="menu" className="avatar-menu absolute bottom-full left-0 mb-2 w-64 rounded-xl p-4 z-50">
+                <p className="text-sm font-semibold break-all">{user.email}</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  {planInfo?.isPro ? "PRO plan" : `Free plan · Is mahine: ${planInfo?.usedThisMonth ?? 0}/${planInfo?.limit ?? 5} quotations`}
+                </p>
+                <button onClick={handleSignOut}
+                  className="mt-3 w-full text-left px-3 py-2 rounded-lg text-red-500 hover:bg-slate-800 text-sm font-medium">
+                  Sign Out
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
     </>

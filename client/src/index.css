@@ -37,19 +37,44 @@
   }
 }
 
-/* Light theme (default): dark component classes stay; html.light remaps
-   the app shell to the light palette. Quotation document stays white. */
-html.light body { background: #f7faf8; }
-html.light .bg-slate-950, html.light .bg-slate-900 { background-color: #f7faf8 !important; }
-html.light aside.bg-slate-900, html.light .bg-slate-800 { background-color: #ffffff !important; }
-html.light .bg-slate-700 { background-color: #e7f5ee !important; }
-html.light .border-slate-800, html.light .border-slate-700 { border-color: #dce8e1 !important; }
-html.light .text-white { color: #12312a !important; }
-html.light .text-slate-300, html.light .text-slate-400 { color: #475569 !important; }
-html.light .hover\:bg-slate-800:hover { background-color: #e7f5ee !important; }
-html.light .hover\:text-white:hover { color: #12312a !important; }
-html.light input, html.light select, html.light textarea { background-color: #ffffff !important; color: #12312a !important; border-color: #cbd5e1 !important; }
-/* Coloured buttons keep white text in light mode */
-html.light .bg-emerald-600, html.light .bg-emerald-700, html.light .bg-red-600, html.light .bg-green-600 { color: #ffffff !important; }
-html.light .bg-emerald-600 *, html.light .bg-emerald-700 *, html.light .bg-red-600 * { color: #ffffff !important; }
-.quote-document { background: #ffffff !important; color: #0f172a !important; }
+/* Quotarc design system: separate light/dark schemes via CSS variables.
+   Components keep slate utility classes; they are mapped to variables so
+   each theme gets its own palette, shadows and highlights. */
+html.light{--bg:#f4f8f5;--surface:#ffffff;--surface-2:#eaf4ee;--border:#d7e5dc;--text:#10231c;--muted:#4b6357;--accent:#059669;--accent-soft:#d9f2e4;--shadow:0 1px 2px rgba(16,60,40,.06),0 8px 24px -12px rgba(16,60,40,.18);--shadow-hover:0 2px 4px rgba(16,60,40,.08),0 16px 32px -12px rgba(16,60,40,.28)}
+html.dark{--bg:#0b1220;--surface:#111c2e;--surface-2:#1a2942;--border:#243650;--text:#eef4ff;--muted:#a8b8d0;--accent:#34d399;--accent-soft:#123b2e;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 28px -12px rgba(0,0,0,.65);--shadow-hover:0 2px 6px rgba(0,0,0,.5),0 20px 40px -14px rgba(0,0,0,.8)}
+body{background:var(--bg);color:var(--text);transition:background-color .35s ease,color .35s ease}
+.bg-slate-950,.bg-slate-900{background-color:var(--bg)!important}
+aside.bg-slate-900,.bg-slate-800{background-color:var(--surface)!important}
+.bg-slate-700{background-color:var(--surface-2)!important}
+.border-slate-800,.border-slate-700{border-color:var(--border)!important}
+.text-white{color:var(--text)!important}
+.text-slate-300,.text-slate-400{color:var(--muted)!important}
+.hover\:bg-slate-800:hover{background-color:var(--accent-soft)!important}
+.hover\:text-white:hover{color:var(--text)!important}
+input,select,textarea{background-color:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)}
+a,button{transition:background-color .2s ease,color .2s ease,box-shadow .25s ease,transform .15s ease}
+button:hover{transform:translateY(-1px)} button:active{transform:translateY(0) scale(.98)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+aside,.bg-slate-800{box-shadow:var(--shadow)}
+.bg-emerald-600,.bg-emerald-700,.bg-red-600,.bg-green-600{color:#fff!important}
+.bg-emerald-600 *, .bg-emerald-700 *, .bg-red-600 *{color:#fff!important}
+/* Status pills: readable in both themes */
+.status-draft,.status-sent,.status-approved,.status-paid{color:#fff!important;font-weight:600;box-shadow:var(--shadow)}
+html.light .status-draft{background:#64748b} html.dark .status-draft{background:#475569}
+html.light .status-sent{background:#d97706} html.dark .status-sent{background:#b45309}
+html.light .status-approved{background:#0284c7} html.dark .status-approved{background:#0369a1}
+html.light .status-paid{background:#059669} html.dark .status-paid{background:#047857}
+/* Animated theme switch */
+.theme-switch{display:inline-flex;align-items:center;gap:.6rem;cursor:pointer;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:.35rem .8rem .35rem .4rem;box-shadow:var(--shadow)}
+.theme-switch:hover{box-shadow:var(--shadow-hover);border-color:var(--accent)}
+.theme-track{width:44px;height:24px;border-radius:999px;background:linear-gradient(90deg,#fde68a,#f59e0b);position:relative;flex:none;transition:background .35s}
+html.dark .theme-track{background:linear-gradient(90deg,#1e3a5f,#0f172a)}
+.theme-knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+html.dark .theme-knob{transform:translateX(20px)}
+/* Avatar menu */
+@keyframes menu-in{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+.avatar-menu{animation:menu-in .18s ease;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-hover);color:var(--text)}
+.avatar-btn{box-shadow:var(--shadow)} .avatar-btn:hover{box-shadow:var(--shadow-hover)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.quote-document{background:#ffffff!important;color:#0f172a!important}

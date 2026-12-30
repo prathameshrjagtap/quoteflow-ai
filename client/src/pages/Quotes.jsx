@@ -73,10 +73,10 @@ export default function Quotes() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "Paid": return "bg-green-600";
-      case "Approved": return "bg-emerald-600";
-      case "Sent": return "bg-yellow-600";
-      default: return "bg-slate-600";
+      case "Paid": return "status-paid";
+      case "Approved": return "status-approved";
+      case "Sent": return "status-sent";
+      default: return "status-draft";
     }
   };
 
