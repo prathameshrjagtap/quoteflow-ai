@@ -92,3 +92,21 @@ img,table{max-width:100%}
   .quote-document{padding:1rem!important;overflow-x:auto}
 }
 @media (max-width:360px){ main{padding-left:.75rem!important;padding-right:.75rem!important} }
+
+/* Mobile fixes (batch-19): 500px test bugs */
+/* Hamburger lines follow theme text colour (white lines vanished on light top bar) */
+.hamburger-line{background:var(--text,#ffffff)}
+@media (max-width:767px){
+  /* Create/Edit inputs full width, no half-width fields */
+  main input,main select,main textarea{width:100%;max-width:100%;box-sizing:border-box}
+  /* Floating Add bar must not cover fields/buttons at page end */
+  main{padding-bottom:7rem!important}
+  /* Settings/helper text wraps instead of clipping */
+  main p,main label,main span{overflow-wrap:break-word}
+  main .truncate{white-space:normal}
+  /* Tap targets */
+  button,a[role="button"]{min-height:44px;min-width:44px}
+  nav a{display:flex;align-items:center;min-height:48px}
+  /* Drawer close + avatar menu reachable */
+  aside button{min-height:44px}
+}

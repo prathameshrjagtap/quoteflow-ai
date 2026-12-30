@@ -125,9 +125,9 @@ export default function Sidebar() {
           aria-label="Open menu"
         >
           {/* Hamburger icon */}
-          <div className="w-5 h-0.5 bg-white mb-1" />
-          <div className="w-5 h-0.5 bg-white mb-1" />
-          <div className="w-5 h-0.5 bg-white" />
+          <div className="hamburger-line w-5 h-0.5 mb-1" />
+          <div className="hamburger-line w-5 h-0.5 mb-1" />
+          <div className="hamburger-line w-5 h-0.5" />
         </button>
       </div>
 
