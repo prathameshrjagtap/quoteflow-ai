@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
 import { useAuth } from "../context/AuthContext";
-import { fetchQuoteById, updateQuote, fetchSettings } from "../lib/db";
+import { fetchQuoteById, updateQuote, fetchSettings, fetchPlan } from "../lib/db";
 import { normalizeSettings } from "../lib/normalizeSettings";
 import QuotePreview from "../components/quote/QuotePreview";
 
@@ -30,6 +30,7 @@ export default function EditQuote() {
   const [savedQuote, setSavedQuote] = useState(null);
   const [terms, setTerms] = useState("");
   const [validityDays, setValidityDays] = useState("");
+  const [planInfo, setPlanInfo] = useState(null);
 
   const handlePrint = useReactToPrint({
     contentRef: quoteRef,
@@ -42,10 +43,12 @@ export default function EditQuote() {
   useEffect(() => {
     async function load() {
       try {
-        const [quote, rawSettings] = await Promise.all([
+        const [quote, rawSettings, plan] = await Promise.all([
           fetchQuoteById(id),
           fetchSettings(user.id),
+          fetchPlan(user.id).catch(() => null),
         ]);
+        setPlanInfo(plan);
         const s = normalizeSettings(rawSettings);
         setOriginal(quote);
         setSettings(s);
@@ -401,6 +404,7 @@ export default function EditQuote() {
               grandTotal={Number(savedQuote.grand_total)}
               terms={savedQuote.terms ?? terms}
               validityDays={savedQuote.validity_days ?? validityDays}
+              showBranding={!planInfo?.isPro}
             />
           </div>
           <button

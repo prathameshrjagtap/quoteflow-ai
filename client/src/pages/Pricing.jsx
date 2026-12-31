@@ -2,25 +2,37 @@ import { Link } from "react-router-dom";
 import PublicLayout from "../components/layout/PublicLayout";
 
 const WHATSAPP_PRO = `https://wa.me/918600540393?text=${encodeURIComponent(
-  "Namaste, mujhe Quotarc Pro activate karna hai. Mera registered email: "
+  "Namaste, mujhe Quotarc Pro founding offer (₹1,999/saal) activate karna hai. Mera registered email: "
 )}`;
 const CONTACT_EMAIL = "rezynetech@gmail.com";
 
 const FREE = [
   "Har mahine 5 quotations",
   "GST calculation — ya bina GST bhi",
-  "PDF download",
-  "Customer list",
-  "Payment status tracking",
+  "PDF download + WhatsApp share",
+  "Apna company logo aur branding",
+  "Default terms aur validity",
+  "Ek payment entry per quotation (advance)",
+  "Chhota \u201cGenerated with Quotarc\u201d footer",
 ];
 
 const PRO = [
   "Unlimited quotations",
-  "Unlimited customers",
-  "Payment status tracking",
-  "WhatsApp par quotation share",
-  "Company logo aur branding",
-  "Priority support",
+  "Footer nahi — poora apna-brand PDF",
+  "Poora payment hisaab + PDF receipt",
+  "Custom terms aur validity",
+  "Customer history aur dashboard totals",
+  "Priority WhatsApp support + setup help",
+];
+
+const COMPARISON = [
+  ["Quotations", "5 / mahina", "Unlimited"],
+  ["GST / bina GST, PDF, WhatsApp, apna logo", "✓", "✓"],
+  ["PDF footer", "Generated with Quotarc", "Koi footer nahi"],
+  ["Payment hisaab", "1 entry per quotation", "Poora hisaab + receipt"],
+  ["Terms aur validity", "Default", "Custom"],
+  ["Customer history", "Basic list", "Poori history + totals"],
+  ["Support", "Normal", "Priority + setup help"],
 ];
 
 function PlanCard({ name, price, period, features, cta, highlighted }) {
@@ -57,7 +69,12 @@ export default function Pricing() {
         <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-center">Pricing, bina confusion ke</h1>
         <p className="text-slate-600 text-lg text-center mt-5 leading-relaxed">Chhota kaam hai to Free. Roz quotation bhejte hain to Pro.<span className="block mt-1">GST ho ya na ho — dono plan chalenge.</span></p>
 
-        <div className="grid md:grid-cols-2 gap-6 mt-14 items-start">
+        <p className="mt-10 rounded-2xl bg-emerald-700 px-5 py-4 text-center font-semibold text-white">
+          Founding offer: pehle 20 customers ke liye Pro sirf ₹1,999/saal
+          <span className="block text-sm font-normal text-emerald-100">Regular price ₹2,999/saal — founding price pehle saal ke liye.</span>
+        </p>
+
+        <div className="grid md:grid-cols-2 gap-6 mt-8 items-start">
           <PlanCard
             name="Free"
             price="₹0"
@@ -74,8 +91,8 @@ export default function Pricing() {
           />
           <PlanCard
             name="Pro"
-            price="₹399"
-            period="/ mahina"
+            price="₹1,999"
+            period="/ saal (founding)"
             features={PRO}
             highlighted
             cta={
@@ -93,8 +110,8 @@ export default function Pricing() {
                   bhej dein — hum aapka account turant Pro kar denge.
                   <br />
                   <span className="text-slate-600">
-                    Saal bhar ka plan: ₹2,999/saal (2 mahine free ke
-                    barabar). Email:{" "}
+                    Founding offer pehle 20 customers ke liye ₹1,999/saal.
+                    Regular ₹2,999/saal ya ₹399/mahina. Email:{" "}
                     <a
                       href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Quotarc Pro activation")}`}
                       className="text-emerald-800 font-medium underline underline-offset-2"
@@ -106,6 +123,27 @@ export default function Pricing() {
               </div>
             }
           />
+        </div>
+
+        <div className="mt-14 overflow-x-auto rounded-3xl bg-white ring-1 ring-slate-200">
+          <table className="w-full min-w-[560px] text-left text-[15px]">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50">
+                <th className="px-5 py-4 font-bold">Feature</th>
+                <th className="px-5 py-4 font-bold">Free</th>
+                <th className="px-5 py-4 font-bold text-emerald-800">Pro</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARISON.map(([feature, free, pro]) => (
+                <tr key={feature} className="border-b border-slate-100 last:border-0">
+                  <td className="px-5 py-3.5 font-medium text-slate-800">{feature}</td>
+                  <td className="px-5 py-3.5 text-slate-600">{free}</td>
+                  <td className="px-5 py-3.5 font-medium text-slate-800">{pro}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
         <p className="text-slate-500 text-sm text-center mt-10">

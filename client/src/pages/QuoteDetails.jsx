@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { useReactToPrint } from "react-to-print";
-import { fetchQuoteById, fetchSettings, fetchPayments, addPayment, deletePayment } from "../lib/db";
+import { fetchQuoteById, fetchSettings, fetchPayments, addPayment, deletePayment, fetchPlan } from "../lib/db";
 import { useToast } from "../components/Toast";
 import { useAuth } from "../context/AuthContext";
 import QuotePreview from "../components/quote/QuotePreview";
@@ -20,6 +20,7 @@ export default function QuoteDetails() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [payments, setPayments] = useState([]);
+  const [planInfo, setPlanInfo] = useState(null);
   const [payAmount, setPayAmount] = useState("");
   const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [payMethod, setPayMethod] = useState("UPI");
@@ -30,11 +31,13 @@ export default function QuoteDetails() {
   useEffect(() => {
     async function load() {
       try {
-        const [q, s, pays] = await Promise.all([
+        const [q, s, pays, plan] = await Promise.all([
           fetchQuoteById(id),
           fetchSettings(user.id),
           fetchPayments(id).catch(() => []),
+          fetchPlan(user.id).catch(() => null),
         ]);
+        setPlanInfo(plan);
         setQuote(q);
         setPayments(pays);
         setSettings(normalizeSettings(s));
@@ -337,6 +340,7 @@ export default function QuoteDetails() {
             terms={quote.terms}
             validityDays={quote.validity_days}
             payments={payments}
+            showBranding={!planInfo?.isPro}
           />
         </div>
       </div>
