@@ -5,7 +5,7 @@ function LegalPage({ title, sections }) {
     <PublicLayout>
       <section className="max-w-3xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
         <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">{title}</h1>
-        <p className="text-slate-500 text-sm mt-2">Aakhri update: December 2026</p>
+        <p className="text-slate-500 text-sm mt-2">Last updated: December 2026</p>
         <div className="mt-12 space-y-10 text-slate-700 leading-relaxed">
           {sections.map(([heading, text]) => (
             <div key={heading}>
@@ -24,13 +24,13 @@ export function Privacy() {
     <LegalPage
       title="Privacy Policy"
       sections={[
-        ["Hum kya data rakhte hain", "Aapka email, company details (naam, logo, aur GSTIN agar hai to) aur aapke banaye quotations aur customers ki jaankari. Bas itna hi — jo app chalane ke liye zaruri hai."],
-        ["Data ka istemal", "Aapka data sirf aapko app ki service dene ke liye use hota hai. Hum aapka data kisi teesri party ko bechte ya share nahi karte."],
-        ["Data kahan rakha hai", "Data Supabase (secure cloud database) par rakha hai. Har user ka data sirf usi user ko dikhta hai — dusra koi user aapke quotations nahi dekh sakta."],
-        ["Aapke adhikar", "Aap kabhi bhi apne quotations aur customers delete kar sakte hain. Account band karne par aapka data delete kar diya jayega — iske liye humein message karein."],
-        ["Cookies", "Hum sirf login session ke liye zaruri storage use karte hain. Koi advertising ya tracking cookies nahi hain."],
-        ["Data kitne samay tak rakha jata hai", "Aapka data tab tak rakha jata hai jab tak aapka account chalu hai. Account band karne ki request par aapka data delete kar diya jayega."],
-        ["Sampark", "Privacy se juda koi sawaal ho to humein rezynetech@gmail.com par email karein, ya site par diye gaye WhatsApp number par message karein."],
+        ["What data we keep", "Your email, your company details (name, logo, and GSTIN if you have one), and the quotations and customer details you create. That is all — only what is needed to run the app."],
+        ["How your data is used", "Your data is used only to provide the app service to you. We do not sell or share your data with any third party."],
+        ["Where data is stored", "Data is stored on Supabase (a secure cloud database). Every user can see only their own data — no other user can see your quotations."],
+        ["Your rights", "You can delete your quotations and customers at any time. If you close your account, your data will be deleted — message us to request this."],
+        ["Cookies", "We use only the storage needed for your login session. There are no advertising or tracking cookies."],
+        ["How long data is kept", "Your data is kept while your account is active. When you ask us to close your account, your data will be deleted."],
+        ["Contact", "For any privacy question, email us at rezynetech@gmail.com, or message us on the WhatsApp number given on this site."],
       ]}
     />
   );
@@ -41,13 +41,13 @@ export function Terms() {
     <LegalPage
       title="Terms of Use"
       sections={[
-        ["Service", "Quotarc quotation banane, PDF download karne aur payment status track karne ka tool hai. Ye accounting ya tax advice nahi deta — GST rates aur amounts ki sahi jaankari bharna aapki zimmedari hai."],
-        ["Account", "Account ki suraksha aapki zimmedari hai. Apna password kisi ke saath share na karein."],
-        ["Free aur Pro plan", "Free plan me har mahine 5 quotations milte hain. Pro plan ₹399/mahina ya ₹2,999/saal hai, UPI payment par activate hota hai. Plan ki fees wapas nahi hoti, lekin aap kabhi bhi renew na karke band kar sakte hain."],
-        ["Sahi istemal", "App ka istemal kisi galat ya gair-kanooni kaam ke liye na karein. Dusre ke data tak pahunchne ki koshish karne par account band ho sakta hai."],
-        ["Zimmedari ki seema", "Hum service ko hamesha chalu rakhne ki poori koshish karte hain, lekin kisi technical kharabi se hue nuksan ke liye hum zimmedar nahi honge. Apne mahatvapurna quotations ka PDF apne paas bhi rakhein."],
-        ["Pro activation aur support", "UPI payment ke baad apna registered email WhatsApp par bhej dein — aapka Pro plan activate kar diya jayega. Support ke liye rezynetech@gmail.com par email karein."],
-        ["Sampark", "In sharton se juda koi sawaal ho to humein rezynetech@gmail.com par email karein, ya site par diye gaye WhatsApp number par message karein."],
+        ["Service", "Quotarc is a tool for making quotations, downloading PDFs and tracking payment status. It does not provide accounting or tax advice — entering correct GST rates and amounts is your responsibility."],
+        ["Account", "Keeping your account secure is your responsibility. Do not share your password with anyone."],
+        ["Free and Pro plans", "The Free plan includes 5 quotations every month. The Pro plan is ₹399/month or ₹2,999/year and is activated after UPI payment. Plan fees are not refundable, but you can stop at any time by not renewing."],
+        ["Fair use", "Do not use the app for any wrong or unlawful purpose. Trying to access another user's data may lead to your account being closed."],
+        ["Limitation of liability", "We try our best to keep the service running at all times, but we are not responsible for losses caused by technical problems. Please also keep PDFs of your important quotations with you."],
+        ["Pro activation and support", "After your UPI payment, send your registered email on WhatsApp — your Pro plan will be activated. For support, email rezynetech@gmail.com."],
+        ["Contact", "For any question about these terms, email us at rezynetech@gmail.com, or message us on the WhatsApp number given on this site."],
       ]}
     />
   );

@@ -3,7 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import Brand from "./Brand";
 
 const WHATSAPP_LINK = `https://wa.me/918600540393?text=${encodeURIComponent(
-  "Namaste, Quotarc ke baare me jaankari chahiye."
+  "Hello, I would like to know more about Quotarc."
 )}`;
 const CONTACT_EMAIL = "rezynetech@gmail.com";
 
@@ -47,7 +47,7 @@ export default function PublicLayout({ children }) {
                 to="/dashboard"
                 className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-lg font-semibold"
               >
-                Dashboard kholiye
+                Open dashboard
               </Link>
             ) : (
               <>
@@ -55,13 +55,13 @@ export default function PublicLayout({ children }) {
                   to="/login"
                   className="px-3 py-2 text-slate-700 hover:text-slate-900 font-medium"
                 >
-                  Login kijiye
+                  Log in
                 </Link>
                 <Link
                   to="/register"
                   className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-lg font-semibold"
                 >
-                  Free shuru kijiye
+                  Start free
                 </Link>
               </>
             )}
@@ -76,14 +76,14 @@ export default function PublicLayout({ children }) {
           <div className="lg:col-span-2">
             <Brand dark />
             <p className="mt-4 text-sm leading-relaxed text-slate-400 max-w-xs">
-              Indian businesses ke liye professional quotations.
+              Professional quotations for Indian businesses.
               <br />
-              GST ke saath, ya bina GST ke bhi.
+              With GST, or without GST.
             </p>
             <p className="mt-5 text-sm text-slate-400">
-              Har mahine 5 quotations free.
+              5 free quotations every month.
               <br />
-              Card nahi chahiye.
+              No card needed.
             </p>
           </div>
 
@@ -110,17 +110,17 @@ export default function PublicLayout({ children }) {
                 rel="noopener noreferrer"
                 className={footerLink}
               >
-                User guide dekhiye
+                Read the user guide
               </a>
             </li>
             <li>
               <Link to="/register" className={footerLink}>
-                Free account banaiye
+                Create a free account
               </Link>
             </li>
             <li>
               <Link to="/login" className={footerLink}>
-                Login kijiye
+                Log in
               </Link>
             </li>
           </FooterColumn>
@@ -142,7 +142,7 @@ export default function PublicLayout({ children }) {
               </a>
             </li>
             <li className="text-slate-400">
-              Pro activation UPI payment ke baad WhatsApp par hota hai.
+              Pro is activated on WhatsApp after UPI payment.
             </li>
           </FooterColumn>
 
@@ -163,7 +163,7 @@ export default function PublicLayout({ children }) {
         <div className="border-t border-slate-800">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <p>© {new Date().getFullYear()} Quotarc. All rights reserved.</p>
-            <p>Quotation banaiye. PDF bhejiye. Payment track kijiye.</p>
+            <p>Create quotations. Send PDFs. Track payments.</p>
           </div>
         </div>
       </footer>

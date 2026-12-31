@@ -56,7 +56,7 @@ export default function Login() {
         {/* Logo / Brand */}
         <div className="text-center mb-8">
           <div className="flex justify-center"><Brand /></div>
-          <p className="text-slate-600 mt-2">Apne account me login kijiye</p>
+          <p className="text-slate-600 mt-2">Log in to your account</p>
         </div>
 
         <div className="bg-white p-8 rounded-2xl ring-1 ring-slate-200 shadow-[0_20px_45px_-24px_rgba(15,23,42,0.35)]">
@@ -85,7 +85,7 @@ export default function Login() {
                   to="/forgot-password"
                   className="text-emerald-800 hover:text-emerald-900 text-xs"
                 >
-                  Password bhool gaye?
+                  Forgot password?
                 </Link>
               </div>
               <input
@@ -112,7 +112,7 @@ export default function Login() {
                 disabled={resending || !email.trim()}
                 className="w-full bg-white ring-1 ring-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-medium"
               >
-                {resending ? "Bhej rahe hain…" : "Confirmation email dobara bhejiye"}
+                {resending ? "Sending…" : "Resend confirmation email"}
               </button>
             )}
 
@@ -125,17 +125,17 @@ export default function Login() {
               disabled={loading}
               className="w-full bg-emerald-700 hover:bg-emerald-800 text-white disabled:bg-emerald-300 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
             >
-              {loading ? "Login ho raha hai…" : "Login kijiye"}
+              {loading ? "Logging in…" : "Log in"}
             </button>
           </form>
 
           <p className="text-center text-slate-600 text-sm mt-6">
-            Account nahi hai?{" "}
+            Do not have an account?{" "}
             <Link
               to="/register"
               className="text-emerald-800 hover:text-emerald-900 font-medium"
             >
-              Free account banaiye
+              Create a free account
             </Link>
           </p>
         </div>

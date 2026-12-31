@@ -34,18 +34,18 @@ export default function ForgotPassword() {
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 mb-8">← Home</Link>
         <div className="text-center">
           <div className="text-5xl mb-4">📧</div>
-          <h2 className="text-2xl font-bold mb-2">Apna email check kijiye</h2>
+          <h2 className="text-2xl font-bold mb-2">Check your email</h2>
           <p className="text-slate-600">
             {GENERIC_EMAIL_SENT} Email:{" "}
             <span className="text-slate-900 font-medium">{email}</span>.
           </p>
           <p className="text-slate-500 text-sm mt-3">
-            Email nahi aaya? Spam folder dekhiye, ya{" "}
+            No email yet? Check your spam folder, or{" "}
             <button
               onClick={() => setSent(false)}
               className="text-emerald-800 hover:text-emerald-900 underline"
             >
-              dobara bhejiye
+              send it again
             </button>
             .
           </p>
@@ -53,7 +53,7 @@ export default function ForgotPassword() {
             to="/login"
             className="inline-block mt-6 text-emerald-800 hover:text-emerald-900 font-medium"
           >
-            Login par wapas jaiye
+            Back to login
           </Link>
         </div>
         </div>
@@ -68,12 +68,12 @@ export default function ForgotPassword() {
 
         <div className="text-center mb-8">
           <div className="flex justify-center"><Brand /></div>
-          <p className="text-slate-600 mt-2">Password reset kijiye</p>
+          <p className="text-slate-600 mt-2">Reset your password</p>
         </div>
 
         <div className="bg-white p-8 rounded-2xl ring-1 ring-slate-200 shadow-[0_20px_45px_-24px_rgba(15,23,42,0.35)]">
           <p className="text-slate-600 text-sm mb-6">
-            Apna email likhiye. Hum reset link bhej denge.
+            Enter your email. We will send you a reset link.
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
@@ -103,7 +103,7 @@ export default function ForgotPassword() {
               disabled={loading || !email.trim()}
               className="w-full bg-emerald-700 hover:bg-emerald-800 text-white disabled:bg-emerald-300 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
             >
-              {loading ? "Bhej rahe hain…" : "Reset link bhejiye"}
+              {loading ? "Sending…" : "Send reset link"}
             </button>
           </form>
 
@@ -112,7 +112,7 @@ export default function ForgotPassword() {
               to="/login"
               className="text-emerald-800 hover:text-emerald-900 font-medium"
             >
-              ← Login par wapas jaiye
+              ← Back to login
             </Link>
           </p>
         </div>

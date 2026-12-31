@@ -23,7 +23,7 @@ export default function Register() {
     setError("");
 
     if (password.length < 8) {
-      setError("Password kam se kam 8 characters ka rakhiye.");
+      setError("Please use a password of at least 8 characters.");
       return;
     }
 
@@ -83,24 +83,23 @@ export default function Register() {
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 mb-8">← Home</Link>
         <div className="text-center">
           <div className="text-5xl mb-4">✉️</div>
-          <h2 className="text-2xl font-bold mb-2">Apna email check kijiye</h2>
+          <h2 className="text-2xl font-bold mb-2">Check your email</h2>
           <p className="text-slate-600">
-            Humne confirmation link{" "}
-            <span className="text-slate-900 font-medium">{email}</span> par
-            bheja hai. Us par click karke account activate kijiye, phir
-            login kijiye.
+            We have sent a confirmation link to{" "}
+            <span className="text-slate-900 font-medium">{email}</span>.
+            Click it to activate your account, then log in.
           </p>
           <p className="text-slate-600 text-sm mt-3">
-            Email abhi tak nahi aaya? Spam/promotions folder check
-            kijiye. Link kuch samay baad expire ho jata hai, isliye sabse
-            naya email hi use kijiye.
+            No email yet? Check your spam or promotions folder.
+            The link expires after some time, so please use the
+            newest email.
           </p>
           <button
             onClick={handleResend}
             disabled={resending}
             className="mt-5 bg-emerald-700 hover:bg-emerald-800 text-white disabled:bg-emerald-300 disabled:cursor-not-allowed transition-colors px-5 py-2.5 rounded-lg font-medium"
           >
-            {resending ? "Bhej rahe hain…" : "Confirmation email dobara bhejiye"}
+            {resending ? "Sending…" : "Resend confirmation email"}
           </button>
           {resendMessage && (
             <p className="text-slate-600 text-sm mt-3">{resendMessage}</p>
@@ -109,7 +108,7 @@ export default function Register() {
             to="/login"
             className="inline-block mt-6 text-emerald-800 hover:text-emerald-900 font-medium"
           >
-            Login page par jaiye
+            Go to the login page
           </Link>
         </div>
         </div>
@@ -125,7 +124,7 @@ export default function Register() {
         {/* Brand */}
         <div className="text-center mb-8">
           <div className="flex justify-center"><Brand /></div>
-          <p className="text-slate-600 mt-2">Free account banaiye — har mahine 5 quotations free</p>
+          <p className="text-slate-600 mt-2">Create a free account — 5 free quotations every month</p>
         </div>
 
         <div className="bg-white p-8 rounded-2xl ring-1 ring-slate-200 shadow-[0_20px_45px_-24px_rgba(15,23,42,0.35)]">
@@ -148,7 +147,7 @@ export default function Register() {
             <div>
               <label className="block text-slate-600 text-sm mb-1">
                 Password{" "}
-                <span className="text-slate-400">(kam se kam 8 characters)</span>
+                <span className="text-slate-400">(at least 8 characters)</span>
               </label>
               <input
                 type="password"
@@ -163,7 +162,7 @@ export default function Register() {
 
             <div>
               <label className="block text-slate-600 text-sm mb-1">
-                Password dobara likhiye
+                Confirm password
               </label>
               <input
                 type="password"
@@ -187,29 +186,29 @@ export default function Register() {
               disabled={loading}
               className="w-full bg-emerald-700 hover:bg-emerald-800 text-white disabled:bg-emerald-300 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
             >
-              {loading ? "Account ban raha hai…" : "Account banaiye"}
+              {loading ? "Creating account…" : "Create account"}
             </button>
           </form>
 
           <p className="text-center text-slate-600 text-sm mt-6">
-            Pehle se account hai?{" "}
+            Already have an account?{" "}
             <Link
               to="/login"
               className="text-emerald-800 hover:text-emerald-900 font-medium"
             >
-              Login kijiye
+              Log in
             </Link>
           </p>
           <p className="text-center text-slate-500 text-xs mt-4">
-            Account banakar aap hamari{" "}
+            By creating an account, you agree to our{" "}
             <Link to="/terms" className="hover:text-slate-900 underline">
               Terms
             </Link>{" "}
-            aur{" "}
+            and{" "}
             <Link to="/privacy" className="hover:text-slate-900 underline">
               Privacy Policy
             </Link>{" "}
-            se sahmat hote hain.
+            .
           </p>
         </div>
         <p className="text-center text-slate-500 text-xs mt-6">

@@ -3,52 +3,52 @@ import PublicLayout from "../components/layout/PublicLayout";
 
 const WHO_FOR = [
   ["Contractors", "Civil, painting, electrical, plumbing."],
-  ["Interior designers", "Kitchen, wardrobe, full-home kaam."],
+  ["Interior designers", "Kitchen, wardrobe and full-home work."],
   ["Wedding vendors", "Decor, catering, photography."],
-  ["Printers aur shops", "Chhota order ho ya bada."],
+  ["Printers and shops", "Small orders or large ones."],
   ["Freelancers", "Design, editing, writing, consulting."],
-  ["Chhote sellers", "GST licence nahi hai? Phir bhi chalega."],
+  ["Small sellers", "No GST licence? It still works."],
 ];
 
 const FEATURES = [
-  ["2 minute me PDF", "Items bhariye. Saaf PDF taiyaar."],
-  ["WhatsApp par bhejiye", "PDF customer ko seedha bhejiye."],
+  ["PDF in 2 minutes", "Add your items. Get a clean PDF."],
+  ["Send on WhatsApp", "Send the PDF straight to your customer."],
   ["Payment tracking", "Draft, Sent, Approved, Paid."],
-  ["Sab quotes ek jagah", "Purana quotation turant milta hai."],
-  ["Aapka naam, aapka logo", "Har quotation par aapki pehchan."],
-  ["Phone par bhi chalta hai", "Site par khade-khade banaiye."],
+  ["All quotes in one place", "Find any old quotation in seconds."],
+  ["Your name, your logo", "Your brand on every quotation."],
+  ["Works on your phone", "Make quotations right from the site."],
 ];
 
 const STEPS = [
-  ["1", "Account banaiye", "Email se free signup. Bas."],
-  ["2", "Quotation banaiye", "Customer aur items bhariye."],
-  ["3", "Bhejiye, track kijiye", "PDF bhejiye. Payment dekhte rahiye."],
+  ["1", "Create your account", "Free sign-up with your email. That is it."],
+  ["2", "Make a quotation", "Add the customer and the items."],
+  ["3", "Send and track", "Send the PDF. Track the payment."],
 ];
 
 const FAQS = [
   [
-    "Kya ye free hai?",
-    "Haan. Har mahine 5 quotations free hain. Zyada chahiye to Pro ₹399/mahina hai.",
+    "Is it free?",
+    "Yes. You get 5 free quotations every month. If you need more, Pro is ₹399/month.",
   ],
   [
-    "Mere paas GST licence nahi hai. Chalega?",
-    "Bilkul chalega. GST rate 0% set kar dijiye aur GSTIN khaali chhod dijiye. Quotation bina GST ke banega.",
+    "I do not have a GST licence. Will it work?",
+    "Yes, it will. Set the GST rate to 0% and leave the GSTIN blank. Your quotation will be made without GST.",
   ],
   [
-    "GST hai to?",
-    "Apna rate set kar dijiye — 5, 12, 18 ya 28%. GST har quotation me apne aap jud jayega.",
+    "What if I have GST?",
+    "Set your rate once — 5, 12, 18 or 28%. GST is added to every quotation automatically.",
   ],
   [
-    "Customer ko kaise bhejun?",
-    "PDF download karke WhatsApp ya email par bhej dijiye. App WhatsApp message bhi taiyaar kar deta hai.",
+    "How do I send it to my customer?",
+    "Download the PDF and send it on WhatsApp or email. The app also prepares the WhatsApp message for you.",
   ],
   [
-    "Mera data safe hai?",
-    "Har user ka data alag hai. Sirf aapko dikhta hai. Hum data bechte nahi.",
+    "Is my data safe?",
+    "Every user's data is separate. Only you can see yours. We do not sell data.",
   ],
   [
-    "Pro ka payment kaise hoga?",
-    "UPI se. Pricing page par details hain. Payment ke baad Pro activate ho jata hai.",
+    "How do I pay for Pro?",
+    "By UPI. The details are on the pricing page. Pro is activated after payment.",
   ],
 ];
 
@@ -106,7 +106,7 @@ function SampleQuote() {
         </tbody>
       </table>
 
-      <p className="text-xs text-slate-400 mt-6">Quotarc se bana sample</p>
+      <p className="text-xs text-slate-400 mt-6">Sample made with Quotarc</p>
     </div>
   );
 }
@@ -136,12 +136,12 @@ export default function Landing() {
           </p>
           <h1 className="text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight leading-[1.08] mt-7">
             Quotarc — quotation PDF,
-            <span className="block text-emerald-700 mt-2">sirf 2 minute me.</span>
+            <span className="block text-emerald-700 mt-2">in just 2 minutes.</span>
           </h1>
           <p className="text-slate-600 text-lg sm:text-xl leading-relaxed mt-7 max-w-xl">
-            Items bhariye. PDF banaiye. WhatsApp par bhejiye.
+            Add your items. Create the PDF. Send it on WhatsApp.
             <span className="block mt-2">
-              GST ke saath — ya bina GST ke bhi.
+              With GST — or without GST.
             </span>
           </p>
           <div className="flex flex-wrap gap-3 mt-10">
@@ -149,7 +149,7 @@ export default function Landing() {
               to="/register"
               className="bg-emerald-700 hover:bg-emerald-800 text-white px-7 py-3.5 rounded-xl font-semibold text-base shadow-sm"
             >
-              Free me shuru kijiye
+              Start free
             </Link>
             <a
               href="/sample-quotation.pdf"
@@ -157,13 +157,13 @@ export default function Landing() {
               rel="noopener noreferrer"
               className="bg-white hover:bg-slate-50 text-slate-900 ring-1 ring-slate-300 px-7 py-3.5 rounded-xl font-semibold text-base"
             >
-              Sample PDF dekhiye
+              See a sample PDF
             </a>
           </div>
           <p className="text-slate-500 text-sm mt-6">
-            Har mahine 5 quotations free · Card nahi chahiye ·{" "}
+            5 free quotations every month · No card needed ·{" "}
             <Link to="/pricing" className="text-emerald-800 font-medium underline underline-offset-4">
-              Pricing dekhiye
+              See pricing
             </Link>
             {" · "}
             <a
@@ -172,8 +172,14 @@ export default function Landing() {
               rel="noopener noreferrer"
               className="text-emerald-800 font-medium underline underline-offset-4"
             >
-              User guide dekhiye
+              Read the user guide
             </a>
+          </p>
+          <p className="mt-8 inline-block rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white">
+            Founding offer: Pro at ₹1,999/year for the first 20 customers.{" "}
+            <Link to="/pricing" className="underline underline-offset-4">
+              See pricing
+            </Link>
           </p>
         </div>
 
@@ -185,7 +191,7 @@ export default function Landing() {
             rel="noopener noreferrer"
             className="text-sm font-medium text-emerald-800 underline underline-offset-4 hover:text-emerald-900"
           >
-            Asli sample PDF kholiye →
+            Open the real sample PDF →
           </a>
         </div>
       </section>
@@ -194,25 +200,25 @@ export default function Landing() {
       <section className="bg-white border-y border-slate-200">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
           <SectionHeading
-            eyebrow="GST optional hai"
-            title="GST hai ya nahi — dono chalega."
-            sub="Licence ho ya na ho, quotation rukna nahi chahiye."
+            eyebrow="GST is optional"
+            title="With GST or without — both work."
+            sub="Licence or no licence, your quotation should not stop."
           />
           <div className="grid md:grid-cols-2 gap-6 mt-12">
             <div className="rounded-2xl ring-1 ring-slate-200 bg-[#fbfbfa] p-8">
-              <h3 className="text-xl font-bold">GST hai</h3>
+              <h3 className="text-xl font-bold">You have GST</h3>
               <p className="text-slate-600 leading-relaxed mt-3">
-                GSTIN aur rate ek baar set kijiye.
+                Set your GSTIN and rate once.
                 <br />
-                Har quotation me GST apne aap judega.
+                GST is added to every quotation automatically.
               </p>
             </div>
             <div className="rounded-2xl ring-1 ring-emerald-200 bg-emerald-50/60 p-8">
-              <h3 className="text-xl font-bold">GST nahi hai</h3>
+              <h3 className="text-xl font-bold">No GST</h3>
               <p className="text-slate-600 leading-relaxed mt-3">
-                Freelancer hain ya chhote seller — koi baat nahi.
+                Freelancer or small seller — no problem.
                 <br />
-                Rate 0% rakhiye. Saaf quotation bhejiye.
+                Keep the rate at 0%. Send a clean quotation.
               </p>
             </div>
           </div>
@@ -221,7 +227,7 @@ export default function Landing() {
 
       {/* Who for */}
       <section className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
-        <SectionHeading eyebrow="Kiske liye" title="Jo quotation bhejta hai, uske liye." />
+        <SectionHeading eyebrow="Who it is for" title="For anyone who sends quotations." />
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
           {WHO_FOR.map(([title, text]) => (
             <div
@@ -238,7 +244,7 @@ export default function Landing() {
       {/* Features */}
       <section className="bg-white border-y border-slate-200">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
-          <SectionHeading eyebrow="Features" title="Kaam ki cheezein. Faltu kuch nahi." />
+          <SectionHeading eyebrow="Features" title="Useful features. Nothing extra." />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12 mt-14">
             {FEATURES.map(([title, text]) => (
               <div key={title} className="border-t-2 border-emerald-700 pt-5">
@@ -252,7 +258,7 @@ export default function Landing() {
 
       {/* Steps */}
       <section className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
-        <SectionHeading eyebrow="Kaise kaam karta hai" title="Teen step. Bas." />
+        <SectionHeading eyebrow="How it works" title="Three steps. That is all." />
         <ol className="grid md:grid-cols-3 gap-6 mt-12">
           {STEPS.map(([num, title, text]) => (
             <li key={num} className="bg-white rounded-2xl ring-1 ring-slate-200 p-8">
@@ -269,7 +275,7 @@ export default function Landing() {
       {/* FAQ */}
       <section className="bg-white border-t border-slate-200">
         <div className="max-w-3xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
-          <SectionHeading eyebrow="Sawaal-jawaab" title="Aksar puche jaane wale sawaal" />
+          <SectionHeading eyebrow="Questions" title="Frequently asked questions" />
           <div className="mt-12 divide-y divide-slate-200 border-y border-slate-200">
             {FAQS.map(([q, a]) => (
               <details key={q} className="group py-6">
@@ -286,16 +292,16 @@ export default function Landing() {
 
           <div className="text-center mt-16 bg-emerald-50 ring-1 ring-emerald-100 rounded-3xl px-6 py-12">
             <p className="text-2xl sm:text-3xl font-bold tracking-tight">
-              Pehla quotation aaj hi banaiye.
+              Make your first quotation today.
             </p>
             <p className="text-slate-600 mt-3">
-              Free hai. Card nahi chahiye. GST bhi zaruri nahi.
+              It is free. No card needed. GST is not required.
             </p>
             <Link
               to="/register"
               className="inline-block mt-7 bg-emerald-700 hover:bg-emerald-800 text-white px-7 py-3.5 rounded-xl font-semibold"
             >
-              Free account banaiye
+              Create a free account
             </Link>
           </div>
         </div>

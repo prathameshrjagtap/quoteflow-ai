@@ -6,29 +6,29 @@ export function loginErrorMessage(error) {
   const code = error?.code || "";
   const msg = String(error?.message || "");
   if (code === "email_not_confirmed" || /not confirmed|confirm your email/i.test(msg)) {
-    return "Email confirm nahi hua hai. Confirmation link par click kijiye (spam folder bhi dekhiye), ya neeche se dobara bhejiye.";
+    return "Your email is not confirmed yet. Click the confirmation link (please check your spam folder too), or resend it below.";
   }
   if (code === "over_request_rate_limit" || /rate limit|too many/i.test(msg)) {
-    return "Bahut zyada koshish ho gayi hai. Kuch der ruk kar phir try kijiye.";
+    return "Too many attempts. Please wait a little and try again.";
   }
   // Wrong password AND unknown email get the exact same message.
-  return "Email ya password galat hai. Dobara check karke try kijiye.";
+  return "The email or password is incorrect. Please check and try again.";
 }
 
 export function registerErrorMessage(error) {
   const code = error?.code || "";
   const msg = String(error?.message || "");
   if (code === "weak_password" || /password.*(weak|short|least)/i.test(msg)) {
-    return "Password kamzor hai. Kam se kam 8 characters ka majboot password rakhiye.";
+    return "That password is too weak. Please use a strong password of at least 8 characters.";
   }
   if (/rate limit|too many/i.test(msg)) {
-    return "Bahut zyada koshish ho gayi hai. Kuch der ruk kar phir try kijiye.";
+    return "Too many attempts. Please wait a little and try again.";
   }
   if (/invalid.*email|email.*invalid/i.test(msg)) {
-    return "Email sahi format me likhiye, jaise you@example.com";
+    return "Please enter a valid email address, like you@example.com.";
   }
-  return "Account nahi ban paya. Details check karke dobara try kijiye.";
+  return "We could not create your account. Please check your details and try again.";
 }
 
 export const GENERIC_EMAIL_SENT =
-  "Agar is email se account hai, to link bhej diya gaya hai. Inbox aur spam folder check kijiye.";
+  "If an account exists for this email, a link has been sent. Please check your inbox and spam folder.";

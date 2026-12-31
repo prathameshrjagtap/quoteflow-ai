@@ -29,11 +29,11 @@ export default function ResetPassword() {
     setError("");
 
     if (password.length < 6) {
-      setError("Password kam se kam 6 characters ka hona chahiye.");
+      setError("Your password must be at least 6 characters.");
       return;
     }
     if (password !== confirm) {
-      setError("Dono password ek jaise nahi hain.");
+      setError("Both passwords do not match.");
       return;
     }
 
@@ -72,15 +72,15 @@ export default function ResetPassword() {
 
         <div className="text-center mb-8">
           <div className="flex justify-center"><Brand /></div>
-          <p className="text-slate-600 mt-2">Naya password set kijiye</p>
+          <p className="text-slate-600 mt-2">Set a new password</p>
         </div>
 
         <div className="bg-white p-8 rounded-2xl ring-1 ring-slate-200 shadow-[0_20px_45px_-24px_rgba(15,23,42,0.35)]">
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <div>
               <label className="block text-slate-600 text-sm mb-1">
-                Naya password{" "}
-                <span className="text-slate-400">(kam se kam 6 characters)</span>
+                New password{" "}
+                <span className="text-slate-400">(at least 6 characters)</span>
               </label>
               <input
                 type="password"
@@ -95,7 +95,7 @@ export default function ResetPassword() {
 
             <div>
               <label className="block text-slate-600 text-sm mb-1">
-                Password dobara likhiye
+                Confirm password
               </label>
               <input
                 type="password"
@@ -119,7 +119,7 @@ export default function ResetPassword() {
               disabled={loading}
               className="w-full bg-emerald-700 hover:bg-emerald-800 text-white disabled:bg-emerald-300 disabled:cursor-not-allowed transition-colors py-3 rounded-lg font-semibold"
             >
-              {loading ? "Update ho raha hai…" : "Password update kijiye"}
+              {loading ? "Updating…" : "Update password"}
             </button>
           </form>
         </div>
