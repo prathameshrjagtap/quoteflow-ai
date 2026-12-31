@@ -149,3 +149,40 @@ html.dark .btn-danger-outline:hover{color:#F87171;background:#450A0A;border-colo
 .filter-tab{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:.4rem .9rem;font-size:.85rem;font-weight:600}
 .filter-tab:hover{border-color:var(--accent);color:var(--accent)}
 .filter-tab-active{background:var(--accent);border-color:var(--accent);color:#fff!important}
+
+/* Fix R6: preview and printed PDF must match.
+   Fixed table layout with set column widths, and no 520px minimum that
+   pushed the Rate column out of the narrow preview column. */
+.quote-document table{table-layout:fixed;width:100%;min-width:0!important}
+.quote-document th:nth-child(1),.quote-document td:nth-child(1){width:46%}
+.quote-document th:nth-child(2),.quote-document td:nth-child(2){width:12%}
+.quote-document th:nth-child(3),.quote-document td:nth-child(3){width:20%}
+.quote-document th:nth-child(4),.quote-document td:nth-child(4){width:22%}
+.quote-document td{overflow-wrap:break-word}
+/* Printable copy: laid out at A4 width off-screen instead of display:none,
+   so print column widths match the on-screen preview. */
+.print-source{position:absolute;left:-10000px;top:0;width:210mm}
+@media print{
+  .print-source{position:static;width:auto}
+  .quote-document{padding:2mm 0!important}
+}
+
+/* Fix R6: pale emerald/amber text on dark boxes was invisible in light mode
+   (Balance due label, Next Step heading, Paid so far, payment rows).
+   Give these utilities a proper colour in each theme. */
+html.light .bg-emerald-950{background-color:#ECFDF5!important}
+html.light .bg-amber-950{background-color:#FFFBEB!important}
+html.light .border-emerald-900,html.light .border-emerald-800{border-color:#A7F3D0!important}
+html.light .border-amber-900{border-color:#FDE68A!important}
+html.light .text-emerald-300,html.light .text-emerald-400{color:#047857!important}
+html.light .text-emerald-200{color:#065F46!important}
+html.light .text-amber-300{color:#B45309!important}
+html.light .text-red-400{color:#DC2626!important}
+html.dark .text-emerald-300{color:#6EE7B7!important}
+html.dark .text-amber-300{color:#FCD34D!important}
+html.dark .text-emerald-200{color:#A7F3D0!important}
+html.light .bg-emerald-950\/30{background-color:#ECFDF5!important}
+html.light .text-amber-200{color:#92400E!important}
+html.dark .text-amber-200{color:#FDE68A!important}
+html.light .text-amber-100\/80{color:#92400E!important}
+html.light .border-amber-800{border-color:#FDE68A!important}

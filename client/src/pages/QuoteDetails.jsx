@@ -299,15 +299,15 @@ export default function QuoteDetails() {
         </p>
         <div className="grid grid-cols-3 gap-3 mb-6 text-center">
           <div className="rounded-xl bg-slate-950 border border-slate-800 p-4">
-            <p className="text-xs text-slate-400">Quotation total</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Quotation total</p>
             <p className="mt-1 font-bold">₹{Number(quote.grand_total).toLocaleString("en-IN")}</p>
           </div>
           <div className="rounded-xl bg-emerald-950 border border-emerald-900 p-4">
-            <p className="text-xs text-emerald-300">Paid so far</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-300">Paid so far</p>
             <p className="mt-1 font-bold text-emerald-300">₹{totalPaid.toLocaleString("en-IN")}</p>
           </div>
           <div className={`rounded-xl border p-4 ${balance > 0 ? "bg-amber-950 border-amber-900" : "bg-emerald-950 border-emerald-900"}`}>
-            <p className="text-xs text-slate-300">Balance due</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-300">Balance due</p>
             <p className={`mt-1 font-bold ${balance > 0 ? "text-amber-300" : "text-emerald-300"}`}>
               {balance > 0 ? `₹${balance.toLocaleString("en-IN")}` : "₹0 ✓"}
             </p>
@@ -358,7 +358,7 @@ export default function QuoteDetails() {
       </div>
 
       {/* Hidden Printable Version */}
-      <div className="hidden">
+      <div className="print-source" aria-hidden="true">
         <div ref={quoteRef}>
           <QuotePreview
             settings={settings}
