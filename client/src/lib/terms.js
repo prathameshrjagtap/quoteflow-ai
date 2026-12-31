@@ -1,10 +1,10 @@
 export const DEFAULT_VALIDITY_DAYS = 15;
 
 export const DEFAULT_TERMS = [
-  "1. Payment: 50% advance order confirmation par, baaki payment delivery / kaam pura hone par.",
-  "2. Upar diye gaye rates aur total is quotation ki validity tak hi lagu rahenge.",
-  "3. Kaam shuru hone ke baad design, size ya material me badlav ho to revised quotation banega.",
-  "4. Delivery / completion ki date advance payment milne ke baad confirm ki jayegi.",
+  "1. Payment: 50% advance on order confirmation, and the balance on delivery / completion of work.",
+  "2. The rates and total above are valid until the validity date of this quotation.",
+  "3. If the design, size or material changes after work starts, a revised quotation will be issued.",
+  "4. The delivery / completion date will be confirmed after the advance payment is received.",
 ].join("\n");
 
 export function resolveTerms(quoteTerms, settingsTerms) {

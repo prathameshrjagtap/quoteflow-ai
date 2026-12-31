@@ -344,12 +344,12 @@ export default function EditQuote() {
       {/* Terms override */}
       <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
         <h3 className="text-xl font-semibold mb-1">Terms &amp; Validity <span className="text-slate-500 text-sm font-normal">(optional)</span></h3>
-        <p className="text-slate-500 text-sm mb-4">Khaali chhoda to Settings wale default terms aur validity lagenge. Sirf is quotation ke liye badalna ho to yahan likhein.</p>
-        <textarea placeholder="Is quotation ke khaas terms — jaise 60% advance, baaki delivery par..." value={terms}
+        <p className="text-slate-500 text-sm mb-4">Leave this blank to use your default terms and validity from Settings. Write here only if this quotation needs different terms.</p>
+        <textarea placeholder="Special terms for this quotation — for example, 60% advance, balance on delivery..." value={terms}
           onChange={(e) => setTerms(e.target.value)} rows={4}
           className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500 resize-y" />
         <div className="max-w-xs mt-4">
-          <label className="block text-slate-400 text-sm mb-1">Validity (din)</label>
+          <label className="block text-slate-400 text-sm mb-1">Validity (days)</label>
           <input type="number" min="1" max="365" placeholder={String(settings?.validityDays || 15)} value={validityDays}
             onChange={(e) => setValidityDays(e.target.value)}
             className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500" />

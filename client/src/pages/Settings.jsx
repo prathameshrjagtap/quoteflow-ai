@@ -89,7 +89,7 @@ export default function Settings() {
     if (gstNumber.trim() && !GST_REGEX.test(gstNumber.trim().toUpperCase()))
       errors.gstNumber = "Enter a valid 15-character GSTIN (e.g. 22AAAAA0000A1Z5).";
     if (!(Number(validityDays) >= 1 && Number(validityDays) <= 365))
-      errors.validityDays = "Validity 1 se 365 din ke beech rakhein.";
+      errors.validityDays = "Validity must be between 1 and 365 days.";
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -270,7 +270,7 @@ export default function Settings() {
         <div className="bg-slate-900 p-6 rounded-xl border border-slate-800">
           <h3 className="text-lg font-semibold mb-1">Quotation Terms &amp; Validity</h3>
           <p className="text-slate-500 text-sm mb-4">
-            Ye terms har quotation PDF ke neeche apne aap aayenge. Khaali chhoda to Quotarc ke default terms lagenge. Kisi ek quotation ke liye Create/Edit page par alag terms bhi de sakte hain.
+            These terms will appear at the bottom of every quotation PDF automatically. Leave this blank to use the Quotarc default terms. You can also set different terms for a single quotation on the Create/Edit page.
           </p>
           <div className="space-y-4">
             <div>
@@ -280,12 +280,12 @@ export default function Settings() {
                 className={inputClass + " resize-y"} />
             </div>
             <div className="max-w-xs">
-              <label className="block text-slate-400 text-sm mb-1">Quotation validity (din)</label>
+              <label className="block text-slate-400 text-sm mb-1">Quotation validity (days)</label>
               <input type="number" min="1" max="365" value={validityDays}
                 onChange={(e) => setValidityDays(e.target.value)}
                 className={fieldErrors.validityDays ? inputErrorClass : inputClass} />
               {fieldErrors.validityDays && <p className="text-red-400 text-xs mt-1">{fieldErrors.validityDays}</p>}
-              <p className="text-slate-600 text-xs mt-1">PDF par "Valid till" date apne aap banegi.</p>
+              <p className="text-slate-600 text-xs mt-1">The "Valid till" date on the PDF is created automatically.</p>
             </div>
           </div>
         </div>

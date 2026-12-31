@@ -66,19 +66,19 @@ export default function QuoteDetails() {
       const paid = next.reduce((sum, x) => sum + Number(x.amount || 0), 0);
       setQuote((q) => ({ ...q, status: paid >= Number(q.grand_total) ? "Paid" : "Partially Paid" }));
       setPayAmount(""); setPayNote("");
-      toast(paid >= Number(quote.grand_total) ? "Poora payment ho gaya ✓ Status: Paid" : "Payment save ho gaya. Status: Partially Paid");
+      toast(paid >= Number(quote.grand_total) ? "Paid in full ✓ Status: Paid" : "Payment saved. Status: Partially Paid");
     } catch (err) {
-      toast(err.message || "Payment save nahi ho paya.", "error");
+      toast(err.message || "Could not save the payment.", "error");
     } finally { setPaySaving(false); }
   };
 
   const handleDeletePayment = async (row) => {
-    if (!window.confirm(`₹${Number(row.amount).toLocaleString("en-IN")} ki payment entry delete kar dein?`)) return;
+    if (!window.confirm(`Delete this payment entry of ₹${Number(row.amount).toLocaleString("en-IN")}?`)) return;
     try {
       await deletePayment(row.id);
       setPayments((prev) => prev.filter((x) => x.id !== row.id));
-      toast("Payment entry delete ho gayi.");
-    } catch { toast("Delete nahi ho paya.", "error"); }
+      toast("Payment entry deleted.");
+    } catch { toast("Could not delete.", "error"); }
   };
 
   const handlePrint = useReactToPrint({
@@ -142,7 +142,7 @@ export default function QuoteDetails() {
             rel="noreferrer"
             className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg text-sm"
           >
-            WhatsApp par bhejo
+            Send on WhatsApp
           </a>
           <button
             onClick={async () => {
@@ -181,9 +181,9 @@ export default function QuoteDetails() {
         <div className="preview-side">
           <div className="preview-card">
             <h3>Next Steps</h3>
-            <p className="muted">PDF download karke customer ko WhatsApp par bhejiye.</p>
+            <p className="muted">Download the PDF and send it to your customer on WhatsApp.</p>
             <button onClick={handlePrint} className="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 rounded-lg text-sm font-semibold">Download PDF</button>
-            <a href={whatsappUrl(quote.customer_phone, quoteSummary(quote, settings?.companyName))} target="_blank" rel="noreferrer" className="mt-2 block text-center bg-green-600 hover:bg-green-700 px-4 py-2.5 rounded-lg text-sm font-semibold">WhatsApp par bhejo</a>
+            <a href={whatsappUrl(quote.customer_phone, quoteSummary(quote, settings?.companyName))} target="_blank" rel="noreferrer" className="mt-2 block text-center bg-green-600 hover:bg-green-700 px-4 py-2.5 rounded-lg text-sm font-semibold">Send on WhatsApp</a>
           </div>
           <div className="preview-card">
             <h3>Quote Summary</h3>
@@ -196,7 +196,7 @@ export default function QuoteDetails() {
           <div className="preview-card">
             <h3>Quick Actions</h3>
             <button onClick={() => navigate(`/quotes/${quote.id}/edit`)} className="block text-sm font-medium text-emerald-600 hover:underline">Edit Quote</button>
-            <button onClick={() => navigate("/quotes")} className="mt-2 block text-sm font-medium text-emerald-600 hover:underline">Saare quotations</button>
+            <button onClick={() => navigate("/quotes")} className="mt-2 block text-sm font-medium text-emerald-600 hover:underline">All quotations</button>
           </div>
         </div>
       </div>
@@ -293,9 +293,9 @@ export default function QuoteDetails() {
 
       {/* Payment tracking: advance + balance */}
       <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
-        <h3 className="text-xl font-semibold mb-1">Payment Hisab</h3>
+        <h3 className="text-xl font-semibold mb-1">Payment Tracking</h3>
         <p className="text-slate-400 text-sm mb-5">
-          Advance aaya ho ya balance — har payment yahan likhiye, hisab apne aap banta rahega.
+          Advance or balance — record every payment here and the balance updates automatically.
         </p>
         <div className="grid grid-cols-3 gap-3 mb-6 text-center">
           <div className="rounded-xl bg-slate-950 border border-slate-800 p-4">
@@ -303,11 +303,11 @@ export default function QuoteDetails() {
             <p className="mt-1 font-bold">₹{Number(quote.grand_total).toLocaleString("en-IN")}</p>
           </div>
           <div className="rounded-xl bg-emerald-950 border border-emerald-900 p-4">
-            <p className="text-xs text-emerald-300">Paid (jama)</p>
+            <p className="text-xs text-emerald-300">Paid so far</p>
             <p className="mt-1 font-bold text-emerald-300">₹{totalPaid.toLocaleString("en-IN")}</p>
           </div>
           <div className={`rounded-xl border p-4 ${balance > 0 ? "bg-amber-950 border-amber-900" : "bg-emerald-950 border-emerald-900"}`}>
-            <p className="text-xs text-slate-300">Balance bacha</p>
+            <p className="text-xs text-slate-300">Balance due</p>
             <p className={`mt-1 font-bold ${balance > 0 ? "text-amber-300" : "text-emerald-300"}`}>
               {balance > 0 ? `₹${balance.toLocaleString("en-IN")}` : "₹0 ✓"}
             </p>
@@ -343,16 +343,16 @@ export default function QuoteDetails() {
               {["UPI", "Cash", "Bank Transfer", "Cheque", "Card", "Other"].map((m) => <option key={m}>{m}</option>)}
             </select>
             <input type="text" maxLength={200} value={payNote} onChange={(e) => setPayNote(e.target.value)}
-              placeholder="Note (jaise: Advance)"
+              placeholder="Note (for example: Advance)"
               className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
             <button type="submit" disabled={paySaving}
               className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 px-4 py-2.5 rounded-lg text-sm font-semibold">
-              {paySaving ? "Save ho raha hai…" : "+ Payment jodiye"}
+              {paySaving ? "Saving…" : "+ Add payment"}
             </button>
           </form>
         ) : (
           <p className="rounded-lg bg-emerald-950 border border-emerald-900 px-4 py-3 text-sm font-medium text-emerald-200">
-            ✓ Poora payment ho gaya hai. PDF me receipt/hisab ke saath bhejne ke liye Download PDF dabaiye.
+            ✓ Paid in full. Use Download PDF to send the PDF with the payment receipt.
           </p>
         )}
       </div>

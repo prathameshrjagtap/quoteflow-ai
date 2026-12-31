@@ -161,7 +161,7 @@ export default function QuotePreview({
         const balance = Math.max(Number(grandTotal || 0) - paid, 0);
         return (
           <div className="mt-8 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-            <h3 className="text-sm font-bold uppercase tracking-widest text-emerald-800">Payment Receipt / Hisab</h3>
+            <h3 className="text-sm font-bold uppercase tracking-widest text-emerald-800">Payment Receipt</h3>
             <div className="mt-2 space-y-1 text-sm text-slate-700">
               {payments.map((x, i) => (
                 <div key={x.id || i} className="flex justify-between">
@@ -173,7 +173,7 @@ export default function QuotePreview({
                 <span>Total paid</span><span className="tabular-nums">{inr(paid)}</span>
               </div>
               <div className="flex justify-between font-bold text-emerald-800">
-                <span>{balance > 0 ? "Balance bacha hai" : "Poora payment ho gaya ✓"}</span>
+                <span>{balance > 0 ? "Balance due" : "Paid in full ✓"}</span>
                 <span className="tabular-nums">{inr(balance)}</span>
               </div>
             </div>
@@ -198,8 +198,8 @@ export default function QuotePreview({
         </p>
         {validTill && (
           <p className="mt-3 text-sm text-slate-500">
-            Ye quotation {validTill.toLocaleDateString("en-IN")} tak valid hai (
-            {displayValidityDays} din).
+            This quotation is valid until {validTill.toLocaleDateString("en-IN")} (
+            {displayValidityDays} days).
           </p>
         )}
       </div>

@@ -10,13 +10,13 @@ export function formatINR(amount) {
 
 export function quoteSummary(quote, companyName) {
   const lines = [
-    `Namaste ${quote.customer_name || ""},`.trim(),
+    `Hello ${quote.customer_name || ""},`.trim(),
     "",
-    `Aapka quotation taiyaar hai${companyName ? ` — ${companyName}` : ""}.`,
+    `Your quotation is ready${companyName ? ` — ${companyName}` : ""}.`,
     `Quotation No: ${quote.quote_number || quote.id}`,
     `Total: ${formatINR(quote.grand_total)} (GST included)`,
     "",
-    "PDF main alag se bhej raha hoon. Koi sawaal ho to yahin reply kar dijiye.",
+    "I am sending the PDF separately. Please reply here if you have any questions.",
   ];
   return lines.join("\n");
 }

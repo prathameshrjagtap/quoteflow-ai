@@ -25,7 +25,7 @@ export function cleanText(value, max = 200) {
 function validateLogo(logo) {
   if (!logo) return "";
   const ok = /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(logo);
-  if (!ok || logo.length > 700000) throw new Error("Logo sirf PNG/JPG/WebP image ho, 500KB se chhota.");
+  if (!ok || logo.length > 700000) throw new Error("The logo must be a PNG, JPG or WebP image smaller than 500KB.");
   return logo;
 }
 
@@ -374,7 +374,7 @@ export async function fetchAllPayments(userId) {
 
 export async function addPayment(userId, quoteId, { amount, paidOn, method, note }) {
   const amt = Number(amount);
-  if (!(amt > 0) || amt > 100000000) throw new Error("Amount sahi likhiye (0 se bada).");
+  if (!(amt > 0) || amt > 100000000) throw new Error("Please enter a valid amount (greater than 0).");
   const { data, error } = await supabase
     .from("payments")
     .insert({
@@ -389,7 +389,7 @@ export async function addPayment(userId, quoteId, { amount, paidOn, method, note
     .single();
   if (error) {
     if (String(error.message || "").includes("OVERPAYMENT"))
-      throw new Error("Ye amount bache hue balance se zyada hai.");
+      throw new Error("This amount is more than the balance due.");
     throw error;
   }
   return data;

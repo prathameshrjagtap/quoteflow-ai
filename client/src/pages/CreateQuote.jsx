@@ -237,7 +237,7 @@ export default function CreateQuote() {
       });
 
       setGeneratedQuote(quote);
-      toast(`Quotation ${quote.quote_number} ban gaya ✓`);
+      toast(`Quotation ${quote.quote_number} created ✓`);
       setShowPreview(true);
 
       // Mark this quote as already generated
@@ -246,7 +246,7 @@ export default function CreateQuote() {
     } catch (err) {
       if (String(err.message || "").includes("FREE_LIMIT_REACHED")) {
         setSaveError(
-          "Free plan me is mahine ke 5 quotations pure ho gaye hain. Pro plan (₹399/month) ke liye WhatsApp karein, ya agle mahine phir try karein."
+          "You have used all 5 free quotations for this month. Message us on WhatsApp for Pro (₹399/month), or try again next month."
         );
         fetchPlan(user.id).then(setPlanInfo).catch(() => {});
       } else {
@@ -272,23 +272,23 @@ export default function CreateQuote() {
       {planInfo?.limitReached && (
         <div className="mb-8 rounded-xl border border-amber-800 bg-amber-950 px-5 py-4">
           <h3 className="font-semibold text-amber-200">
-            Is mahine ki free limit pure ho gayi hai ({planInfo.usedThisMonth}/
+            You have reached this month's free limit ({planInfo.usedThisMonth}/
             {planInfo.limit})
           </h3>
           <p className="text-sm text-amber-100/80 mt-1">
-            Naya quotation agle mahine banega, ya Pro plan par abhi unlimited
-            quotations shuru karein — ₹399/month, UPI se.
+            New quotations will start next month, or get unlimited
+            quotations now with Pro — ₹399/month, paid by UPI.
           </p>
           <a
             className="inline-block mt-3 bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg font-medium text-white"
             href={`https://wa.me/918600540393?text=${encodeURIComponent(
-              "Namaste, mujhe Quotarc Pro activate karna hai. Mera registered email: " +
+              "Hello, I want to activate Quotarc Pro. My registered email is: " +
                 (user?.email || "")
             )}`}
             target="_blank"
             rel="noreferrer"
           >
-            WhatsApp par Pro activate karo
+            Activate Pro on WhatsApp
           </a>
         </div>
       )}
@@ -590,12 +590,12 @@ export default function CreateQuote() {
       {/* Terms override */}
       <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
         <h3 className="text-xl font-semibold mb-1">Terms &amp; Validity <span className="text-slate-500 text-sm font-normal">(optional)</span></h3>
-        <p className="text-slate-500 text-sm mb-4">Khaali chhoda to Settings wale default terms aur validity lagenge. Sirf is quotation ke liye badalna ho to yahan likhein.</p>
-        <textarea placeholder="Is quotation ke khaas terms — jaise 60% advance, baaki delivery par..." value={terms}
+        <p className="text-slate-500 text-sm mb-4">Leave this blank to use your default terms and validity from Settings. Write here only if this quotation needs different terms.</p>
+        <textarea placeholder="Special terms for this quotation — for example, 60% advance, balance on delivery..." value={terms}
           onChange={(e) => setTerms(e.target.value)} rows={4}
           className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500 resize-y" />
         <div className="max-w-xs mt-4">
-          <label className="block text-slate-400 text-sm mb-1">Validity (din)</label>
+          <label className="block text-slate-400 text-sm mb-1">Validity (days)</label>
           <input type="number" min="1" max="365" placeholder={String(businessSettings?.validityDays || 15)} value={validityDays}
             onChange={(e) => setValidityDays(e.target.value)}
             className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500" />
@@ -670,7 +670,7 @@ export default function CreateQuote() {
           disabled={saving || quoteGenerated || planInfo?.limitReached}
           className="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-not-allowed px-6 py-3 rounded-lg font-semibold transition-colors"
         >
-          {saving ? "Saving…" : quoteGenerated ? "Quote Generated" : planInfo?.limitReached ? "Free limit pure" : "Generate Quote"}
+          {saving ? "Saving…" : quoteGenerated ? "Quote Generated" : planInfo?.limitReached ? "Free limit reached" : "Generate Quote"}
         </button>
         {saveError && (
           <p className="text-red-400 text-sm">{saveError}</p>
@@ -723,7 +723,7 @@ export default function CreateQuote() {
 
           <button
             onClick={handlePrint}
-            className="mt-4 bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg font-semibold"
+            className="mt-4 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-lg font-semibold"
           >
             Print / Save PDF
           </button>

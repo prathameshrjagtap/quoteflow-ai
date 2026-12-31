@@ -73,8 +73,8 @@ export default function Sidebar() {
           {(planInfo?.expiringSoon || planInfo?.expired) && (
             <p className="mb-3 rounded-lg border border-amber-700 bg-amber-950 px-2.5 py-2 text-xs font-medium text-amber-200">
               {planInfo.expired
-                ? "⚠ Pro plan khatam ho gaya hai — Free plan chal raha hai. Renew ke liye WhatsApp karein."
-                : `⏳ Pro plan ${planInfo.daysLeft} din me khatam ho raha hai. Renew ke liye WhatsApp karein.`}
+                ? "⚠ Your Pro plan has ended — the Free plan is active. Message us on WhatsApp to renew."
+                : `⏳ Your Pro plan ends in ${planInfo.daysLeft} days. Message us on WhatsApp to renew.`}
             </p>
           )}
           <ThemeToggle className="mb-3" />
@@ -95,7 +95,7 @@ export default function Sidebar() {
               <div role="menu" className="avatar-menu absolute bottom-full left-0 mb-2 w-64 rounded-xl p-4 z-50">
                 <p className="text-sm font-semibold break-all">{user.email}</p>
                 <p className="text-xs text-slate-400 mt-1">
-                  {planInfo?.isPro ? "Pro plan" : `Free plan · Is mahine: ${planInfo?.usedThisMonth ?? 0}/${planInfo?.limit ?? 5} quotations`}
+                  {planInfo?.isPro ? "Pro plan" : `Free plan · This month: ${planInfo?.usedThisMonth ?? 0}/${planInfo?.limit ?? 5} quotations`}
                 </p>
                 <button onClick={handleSignOut}
                   className="mt-3 w-full text-left px-3 py-2 rounded-lg text-red-500 hover:bg-slate-800 text-sm font-medium">

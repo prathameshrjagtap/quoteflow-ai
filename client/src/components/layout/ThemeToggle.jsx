@@ -24,7 +24,7 @@ export default function ThemeToggle({ className = "" }) {
   };
   return (
     <button type="button" onClick={toggle} role="switch" aria-checked={theme === "dark"}
-      aria-label="Theme badliye" title="Light / Dark theme"
+      aria-label="Change theme" title="Light / Dark theme"
       className={`theme-switch text-sm font-semibold ${className}`}>
       <span className="theme-track"><span className="theme-knob">{theme === "light" ? "☀️" : "🌙"}</span></span>
       {theme === "light" ? "Light" : "Dark"}

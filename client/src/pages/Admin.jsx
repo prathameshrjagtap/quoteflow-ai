@@ -32,7 +32,7 @@ export default function Admin() {
     } catch (err) {
       setMessage({
         type: "error",
-        text: `Users load nahi hue: ${err.message}`,
+        text: `Could not load users: ${err.message}`,
       });
     } finally {
       setLoading(false);
@@ -77,19 +77,19 @@ export default function Admin() {
     runAction(
       u.email,
       `activate-${months}`,
-      `${u.email} ko ${months === 12 ? "1 year" : "1 month"} Pro kar dein?`,
+      `Make ${u.email} Pro for ${months === 12 ? "1 year" : "1 month"}?`,
       () => adminActivatePro(u.email, months),
       (r) =>
-        `${u.email} Pro ho gaya${r?.pro_until ? `, ${formatDate(r.pro_until)} tak` : ""}.`
+        `${u.email} is now Pro${r?.pro_until ? ` until ${formatDate(r.pro_until)}` : ""}.`
     );
 
   const revoke = (u) =>
     runAction(
       u.email,
       "revoke",
-      `${u.email} ka Pro band karke Free kar dein?`,
+      `Remove Pro from ${u.email} and move them to Free?`,
       () => adminRevokePro(u.email),
-      () => `${u.email} ab Free plan par hai.`
+      () => `${u.email} is now on the Free plan.`
     );
 
   const actionBtn =
@@ -108,8 +108,8 @@ export default function Admin() {
         </button>
       </div>
       <p className="text-slate-400 text-sm mb-6">
-        Payment milne par customer ko yahan se Pro karo — SQL chalane ki
-        zarurat nahi. Total users: {users.length}
+        When a customer pays, make them Pro from here — no SQL needed.
+        Total users: {users.length}
       </p>
 
       {message && (
@@ -128,7 +128,7 @@ export default function Admin() {
         type="search"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        placeholder="Email se search karo…"
+        placeholder="Search by email…"
         className="w-full mb-4 px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-600"
       />
 
@@ -138,7 +138,7 @@ export default function Admin() {
         </div>
       ) : filtered.length === 0 ? (
         <p className="text-slate-400 text-sm py-10 text-center">
-          {search ? "Is search se koi user nahi mila." : "Abhi koi user nahi hai."}
+          {search ? "No user matches this search." : "No users yet."}
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-800">
@@ -148,7 +148,7 @@ export default function Admin() {
                 <th className="px-4 py-3 font-medium">Email</th>
                 <th className="px-4 py-3 font-medium">Plan</th>
                 <th className="px-4 py-3 font-medium">Pro till</th>
-                <th className="px-4 py-3 font-medium">Quotes (is mahine)</th>
+                <th className="px-4 py-3 font-medium">Quotes (this month)</th>
                 <th className="px-4 py-3 font-medium">Joined</th>
                 <th className="px-4 py-3 font-medium">Actions</th>
               </tr>
