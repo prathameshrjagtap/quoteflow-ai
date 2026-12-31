@@ -115,3 +115,19 @@ img,table{max-width:100%}
   background: #10231c!important
 }
 html.dark .hamburger-line{background: #ffffff!important}
+/* Redesign R1b: colour scheme override (spec section 5), appended so it wins over earlier rules */
+html.light{--bg:#F8FAFC;--surface:#FFFFFF;--surface-2:#F1F5F9;--border:#E2E8F0;--text:#0F172A;--muted:#64748B;--accent:#059669;--accent-hover:#047857;--accent-soft:#ECFDF5;--shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px -12px rgba(15,23,42,.14);--shadow-hover:0 2px 4px rgba(15,23,42,.07),0 16px 32px -12px rgba(15,23,42,.22)}
+html.dark{--bg:#0F172A;--surface:#1E293B;--surface-2:#273549;--border:#334155;--text:#F8FAFC;--muted:#94A3B8;--accent:#10B981;--accent-hover:#059669;--accent-soft:#064E3B;--shadow:0 1px 2px rgba(0,0,0,.35),0 12px 28px -12px rgba(0,0,0,.55);--shadow-hover:0 2px 6px rgba(0,0,0,.45),0 20px 40px -14px rgba(0,0,0,.7)}
+.status-draft,.status-sent,.status-approved,.status-paid,.status-partial{font-weight:600;border:1px solid var(--border);box-shadow:none}
+html.light .status-draft,html.light .status-sent,html.light .status-partial{background:#FFFBEB;color:#D97706!important}
+html.dark .status-draft,html.dark .status-sent,html.dark .status-partial{background:#451A03;color:#FBBF24!important}
+html.light .status-approved,html.light .status-paid{background:#ECFDF5;color:#059669!important}
+html.dark .status-approved,html.dark .status-paid{background:#064E3B;color:#34D399!important}
+/* Redesign R1b: Quote Preview 2-column layout (spec 3.5) */
+.preview-grid{display:grid;gap:1.5rem;align-items:start}
+@media (min-width:1024px){.preview-grid{grid-template-columns:minmax(0,7fr) minmax(0,3fr)}}
+.preview-side{display:grid;gap:1rem}
+@media (min-width:1024px){.preview-side{position:sticky;top:1.5rem}}
+.preview-card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1.25rem;box-shadow:var(--shadow);color:var(--text)}
+.preview-card h3{font-weight:700;margin-bottom:.75rem}
+.preview-card .muted{color:var(--muted);font-size:.875rem}
