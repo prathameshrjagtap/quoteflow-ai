@@ -166,7 +166,7 @@ export default function QuoteDetails() {
       </div>
 
 
-      {/* Redesign R1b: A4 preview left, sticky actions right (spec 3.5) */
+      {/* Redesign R1b: A4 preview left, sticky actions right (spec 3.5) */}
       <div className="preview-grid mb-6">
         <div className="overflow-x-auto">
           <QuotePreview settings={settings} quoteId={quote.id}

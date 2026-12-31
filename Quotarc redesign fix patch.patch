@@ -1,0 +1,6 @@
+diff --git a/client/src/pages/QuoteDetails.jsx b/client/src/pages/QuoteDetails.jsx
+--- a/client/src/pages/QuoteDetails.jsx
++++ b/client/src/pages/QuoteDetails.jsx
+@@ -169,1 +169,1 @@
+-      {/* Redesign R1b: A4 preview left, sticky actions right (spec 3.5) */
++      {/* Redesign R1b: A4 preview left, sticky actions right (spec 3.5) */}
