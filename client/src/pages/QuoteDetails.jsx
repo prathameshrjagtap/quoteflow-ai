@@ -114,7 +114,7 @@ export default function QuoteDetails() {
   }
 
   return (
-    <div className="max-w-6xl">
+    <div className="max-w-7xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <h2 className="text-2xl md:text-3xl font-bold">Quote Details</h2>
@@ -129,7 +129,7 @@ export default function QuoteDetails() {
           </button>
           <button
             onClick={handlePrint}
-            className="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg text-sm"
+            className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg text-sm"
           >
             Download PDF
           </button>
@@ -165,6 +165,41 @@ export default function QuoteDetails() {
         </div>
       </div>
 
+
+      {/* Redesign R1b: A4 preview left, sticky actions right (spec 3.5) */
+      <div className="preview-grid mb-6">
+        <div className="overflow-x-auto">
+          <QuotePreview settings={settings} quoteId={quote.id}
+            quoteNumber={quote.quote_number} createdAt={quote.created_at}
+            customerName={quote.customer_name} customerEmail={quote.customer_email}
+            customerPhone={quote.customer_phone} items={quote.items || []}
+            subtotal={Number(quote.subtotal)} gst={Number(quote.gst)}
+            grandTotal={Number(quote.grand_total)} terms={quote.terms}
+            validityDays={quote.validity_days} payments={payments}
+            showBranding={!planInfo?.isPro} />
+        </div>
+        <div className="preview-side">
+          <div className="preview-card">
+            <h3>Next Steps</h3>
+            <p className="muted">PDF download karke customer ko WhatsApp par bhejiye.</p>
+            <button onClick={handlePrint} className="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 rounded-lg text-sm font-semibold">Download PDF</button>
+            <a href={whatsappUrl(quote.customer_phone, quoteSummary(quote, settings?.companyName))} target="_blank" rel="noreferrer" className="mt-2 block text-center bg-green-600 hover:bg-green-700 px-4 py-2.5 rounded-lg text-sm font-semibold">WhatsApp par bhejo</a>
+          </div>
+          <div className="preview-card">
+            <h3>Quote Summary</h3>
+            <p className="muted">Status: <strong>{quote.status}</strong></p>
+            <p className="muted">Items: {(quote.items || []).length}</p>
+            <p className="muted">Total: <strong>₹{Number(quote.grand_total).toLocaleString("en-IN")}</strong></p>
+            <p className="muted">Balance: ₹{balance.toLocaleString("en-IN")}</p>
+            <p className="muted">Client: {quote.customer_name}</p>
+          </div>
+          <div className="preview-card">
+            <h3>Quick Actions</h3>
+            <button onClick={() => navigate(`/quotes/${quote.id}/edit`)} className="block text-sm font-medium text-emerald-600 hover:underline">Edit Quote</button>
+            <button onClick={() => navigate("/quotes")} className="mt-2 block text-sm font-medium text-emerald-600 hover:underline">Saare quotations</button>
+          </div>
+        </div>
+      </div>
       {/* Quote Info */}
       <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mb-6">
         <div className="grid md:grid-cols-2 gap-4">
