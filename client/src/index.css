@@ -83,20 +83,22 @@ html.dark .theme-knob{transform:translateX(20px)}
 /* Mobile responsive (batch-18): 320-430 phones, 768 tablet */
 html,body{overflow-x:hidden}
 img,table{max-width:100%}
-@media (max-width:767px){
+@media screen and (max-width:767px){
   button,a,input,select,textarea{min-height:44px}
   input,select,textarea{font-size:16px} /* iOS zoom rokta hai */
   h2.text-3xl{font-size:1.5rem;line-height:2rem}
   .avatar-menu{width:min(16rem,calc(100vw - 3rem))}
   table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .quote-document{padding:1rem!important;overflow-x:auto}
+  /* Quotation table keeps its % columns on phone too, so preview matches PDF */
+  .quote-document table{display:table}
+  .quote-document{padding:1rem!important;overflow-x:visible}
 }
-@media (max-width:360px){ main{padding-left:.75rem!important;padding-right:.75rem!important} }
+@media screen and (max-width:360px){ main{padding-left:.75rem!important;padding-right:.75rem!important} }
 
 /* Mobile fixes (batch-19): 500px test bugs */
 /* Hamburger lines follow theme text colour (white lines vanished on light top bar) */
 .hamburger-line{background:var(--text,#ffffff)}
-@media (max-width:767px){
+@media screen and (max-width:767px){
   /* Create/Edit inputs full width, no half-width fields */
   main input,main select,main textarea{width:100%;max-width:100%;box-sizing:border-box}
   /* Floating Add bar must not cover fields/buttons at page end */
@@ -186,3 +188,19 @@ html.light .text-amber-200{color:#92400E!important}
 html.dark .text-amber-200{color:#FDE68A!important}
 html.light .text-amber-100\/80{color:#92400E!important}
 html.light .border-amber-800{border-color:#FDE68A!important}
+
+/* Fix R7: mobile screen rules leaked into print. Real Chrome printable
+   width (A4 210mm - 12mm margins = 186mm = 703px) is under 767px, so the
+   phone rule table{display:block} fired in the PDF and collapsed the
+   table to ~68% width. Mobile blocks above are now screen-only; this
+   print guard is belt-and-braces. */
+@media print{
+  .quote-document table{display:table!important;table-layout:fixed;width:100%}
+  /* Tighter rows in print: more items per page */
+  .quote-document th,.quote-document td{padding-top:2mm!important;padding-bottom:2mm!important}
+  /* Terms may flow across pages instead of orphaning alone on the last
+     page; heading stays with its first lines */
+  .quote-document .quote-terms{break-inside:auto}
+  .quote-document .quote-terms h3{break-after:avoid}
+  .quote-document .quote-terms p{orphans:2;widows:2}
+}
