@@ -59,7 +59,7 @@ export default function Customers() {
     Displayed when the user has no customers yet.
 ========================= */}
       {customers.length === 0 ? (
-        <div className="bg-slate-900 p-10 rounded-xl border border-slate-800 text-center">
+        <div className="surface-card bg-slate-900 p-10 rounded-xl border border-slate-800 text-center">
 
           <h3 className="text-xl font-semibold mb-2">
             No customers yet
@@ -83,7 +83,7 @@ export default function Customers() {
             <div
               key={customer.id}
               onClick={() => navigate(`/customers/${customer.id}`)}
-              className="bg-slate-900 p-4 md:p-6 rounded-xl border border-slate-800 hover:border-blue-500 transition-all duration-200 cursor-pointer"
+              className="customer-card bg-slate-900 p-4 md:p-6 rounded-xl border border-slate-800 transition-all duration-200 cursor-pointer"
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">

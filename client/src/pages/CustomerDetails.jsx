@@ -84,7 +84,7 @@ export default function CustomerDetails() {
       </button>
 
       {/* Customer Header */}
-      <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mb-6">
+      <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800 mb-6">
         <div className="flex items-center gap-5">
           <div className="w-16 h-16 rounded-full bg-emerald-600 flex items-center justify-center text-2xl font-bold shrink-0">
             {customer.name.charAt(0).toUpperCase()}
@@ -99,19 +99,19 @@ export default function CustomerDetails() {
 
       {/* Stats — 3 cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div className="bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800">
           <p className="text-slate-400 text-sm mb-1">Total Quotations</p>
           <p className="text-4xl font-bold text-blue-400">{totalQuotes}</p>
         </div>
 
-        <div className="bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800">
           <p className="text-slate-400 text-sm mb-1">Revenue (Paid)</p>
           <p className="text-4xl font-bold text-green-400">
             ₹{totalRevenue.toFixed(2)}
           </p>
         </div>
 
-        <div className="bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800">
           <p className="text-slate-400 text-sm mb-1">Pipeline (Unpaid)</p>
           <p className="text-4xl font-bold text-yellow-400">
             ₹{pipeline.toFixed(2)}
@@ -128,7 +128,7 @@ export default function CustomerDetails() {
     Displayed when this customer has no quotations.
 ========================= */}
         {relatedQuotes.length === 0 ? (
-          <div className="bg-slate-900 p-10 rounded-xl border border-slate-800 text-center">
+          <div className="surface-card bg-slate-900 p-10 rounded-xl border border-slate-800 text-center">
 
             <h3 className="text-xl font-semibold mb-2">
               No quotations yet
@@ -152,7 +152,7 @@ export default function CustomerDetails() {
               <div
                 key={quote.id}
                 onClick={() => navigate(`/quotes/${quote.id}`)}
-                className="bg-slate-900 p-6 rounded-xl border border-slate-800 hover:border-blue-500 transition-all duration-200 cursor-pointer"
+                className="customer-card bg-slate-900 p-6 rounded-xl border border-slate-800 transition-all duration-200 cursor-pointer"
               >
                 <div className="flex justify-between items-start">
                   <div>

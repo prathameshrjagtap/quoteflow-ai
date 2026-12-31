@@ -201,7 +201,7 @@ export default function EditQuote() {
       </div>
 
       {/* Customer Information */}
-      <div className="bg-slate-900 p-6 rounded-xl border border-slate-800">
+      <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800">
         <h3 className="text-xl font-semibold mb-6">Customer Information</h3>
         <div className="grid md:grid-cols-2 gap-4">
           <input
@@ -229,7 +229,7 @@ export default function EditQuote() {
       </div>
 
       {/* Quote Items */}
-      <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
+      <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-xl font-semibold">Quote Items ({items.length})</h3>
           <button
@@ -284,7 +284,7 @@ export default function EditQuote() {
                   onClick={() => removeItem(index)}
                   title="Delete item"
                   aria-label={`Delete item ${index + 1}`}
-                  className="w-10 h-10 shrink-0 bg-red-950/60 hover:bg-red-900 border border-red-900 text-red-400 rounded-lg text-sm"
+                  className="item-delete-btn w-10 h-10 shrink-0 bg-red-950/60 hover:bg-red-900 border border-red-900 text-red-400 rounded-lg text-sm"
                 >
                   ✕
                 </button>
@@ -323,7 +323,7 @@ export default function EditQuote() {
       </div>
 
       {/* Summary */}
-      <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
+      <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
         <h3 className="text-xl font-semibold mb-6">Quote Summary</h3>
         <div className="space-y-4 text-lg">
           <div className="flex justify-between">
@@ -342,7 +342,7 @@ export default function EditQuote() {
       </div>
 
       {/* Terms override */}
-      <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
+      <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800 mt-6">
         <h3 className="text-xl font-semibold mb-1">Terms &amp; Validity <span className="text-slate-500 text-sm font-normal">(optional)</span></h3>
         <p className="text-slate-500 text-sm mb-4">Leave this blank to use your default terms and validity from Settings. Write here only if this quotation needs different terms.</p>
         <textarea placeholder="Special terms for this quotation — for example, 60% advance, balance on delivery..." value={terms}

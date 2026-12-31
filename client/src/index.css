@@ -204,3 +204,43 @@ html.light .border-amber-800{border-color:#FDE68A!important}
   .quote-document .quote-terms h3{break-after:avoid}
   .quote-document .quote-terms p{orphans:2;widows:2}
 }
+
+/* Fix R8: Customers cards were flat and the item-delete button was a dark
+   maroon block in light mode.
+   Root cause 1: customer cards used bg-slate-900, which the theme system
+   maps to var(--bg) (page background), with no shadow rule — unlike
+   .quote-row/.kpi-card which use var(--surface) + --shadow/--shadow-hover.
+   (!important below because the bg-slate-900 mapping itself is !important.)
+   Root cause 2: delete button used bg-red-950/60 + border-red-900, colours
+   designed for the dark theme, with no light-theme override (same pattern
+   R6 fixed for emerald/amber). */
+.surface-card{background:var(--surface)!important;border:1px solid var(--border);box-shadow:var(--shadow);color:var(--text)}
+.customer-card{background:var(--surface)!important;border:1px solid var(--border);box-shadow:var(--shadow);color:var(--text);transition:box-shadow .25s ease,border-color .25s ease,transform .2s ease}
+.customer-card:hover{box-shadow:var(--shadow-hover);border-color:var(--accent)!important;transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.customer-card{transition:none}.customer-card:hover{transform:none}}
+
+/* Item delete (x) button, Create/Edit Quote: pale red in light, dark red in dark */
+.item-delete-btn{font-weight:700}
+html.light .item-delete-btn{background-color:#FEF2F2!important;border-color:#FECACA!important;color:#DC2626!important}
+html.light .item-delete-btn:hover{background-color:#FEE2E2!important;border-color:#FCA5A5!important;color:#B91C1C!important}
+html.dark .item-delete-btn{background-color:rgba(69,10,10,.6)!important;border-color:#7F1D1D!important;color:#F87171!important}
+html.dark .item-delete-btn:hover{background-color:#7F1D1D!important;border-color:#991B1B!important;color:#FECACA!important}
+
+/* Same dark-block/pale-text pattern elsewhere: error boxes (Customers/Quotes),
+   Admin revoke hover + plan badge, AI suggestion violet box (Create Quote) */
+html.light .bg-red-950\/40{background-color:#FEF2F2!important}
+html.light .border-red-800,html.light .border-red-900{border-color:#FECACA!important}
+html.light .text-red-300{color:#DC2626!important}
+html.dark .text-red-300{color:#FCA5A5!important}
+html.light .hover\:bg-red-900:hover{background-color:#FEE2E2!important;color:#B91C1C!important}
+html.light .bg-violet-950\/40{background-color:#F5F3FF!important}
+html.light .border-violet-700,html.light .border-violet-800{border-color:#DDD6FE!important}
+html.light .text-violet-300,html.light .text-violet-400{color:#7C3AED!important}
+html.light .hover\:text-violet-300:hover{color:#6D28D9!important}
+html.light .disabled\:bg-violet-900:disabled{background-color:#C4B5FD!important}
+html.light .border-amber-700{border-color:#FDE68A!important}
+
+/* Pale accent numbers on white cards (Customers count, CustomerDetails stats) */
+html.light .text-blue-400{color:#2563EB!important}
+html.light .text-green-400{color:#15803D!important}
+html.light .text-yellow-400{color:#B45309!important}
