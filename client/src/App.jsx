@@ -5,6 +5,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import { ToastProvider } from "./components/Toast";
 
 import Sidebar from "./components/layout/Sidebar";
+import InstallPrompt from "./components/InstallPrompt";
 import Landing from "./pages/Landing";
 import Pricing from "./pages/Pricing";
 import { Privacy, Terms } from "./pages/Legal";
@@ -85,6 +86,7 @@ export default function App() {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <InstallPrompt />
       </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

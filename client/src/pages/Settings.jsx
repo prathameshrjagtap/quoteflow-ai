@@ -274,7 +274,7 @@ export default function Settings() {
           </p>
           <div className="space-y-4">
             <div>
-              <label className="block text-slate-400 text-sm mb-1">Default Terms &amp; Conditions <span className="text-slate-600">(payment terms sahit)</span></label>
+              <label className="block text-slate-400 text-sm mb-1">Default Terms &amp; Conditions <span className="text-slate-600">(including payment terms)</span></label>
               <textarea placeholder={DEFAULT_TERMS} value={terms}
                 onChange={(e) => setTerms(e.target.value)} rows={6}
                 className={inputClass + " resize-y"} />
