@@ -131,3 +131,21 @@ html.dark .status-approved,html.dark .status-paid{background:#064E3B;color:#34D3
 .preview-card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1.25rem;box-shadow:var(--shadow);color:var(--text)}
 .preview-card h3{font-weight:700;margin-bottom:.75rem}
 .preview-card .muted{color:var(--muted);font-size:.875rem}
+
+/* Redesign R3: KPI cards, compact quote rows, outlined actions */
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1.25rem 1.5rem;box-shadow:var(--shadow)}
+.kpi-card:hover{box-shadow:var(--shadow-hover)}
+.kpi-label{color:var(--muted);font-size:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.kpi-value{font-size:2rem;font-weight:800;line-height:1.15;margin-top:.35rem;color:var(--text)}
+.kpi-sub{color:var(--muted);font-size:.85rem;margin-top:.35rem}
+.plan-banner{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:.9rem;box-shadow:var(--shadow);color:var(--text)}
+.quote-row{background:var(--surface);border:1px solid var(--border);border-radius:1rem;box-shadow:var(--shadow);color:var(--text)}
+.quote-row:hover{box-shadow:var(--shadow-hover);border-color:var(--accent)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:.65rem;padding:.5rem .9rem;font-size:.875rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.btn-danger-outline{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:.65rem;padding:.5rem .9rem;font-size:.875rem;font-weight:600}
+.btn-danger-outline:hover{border-color:#DC2626;color:#DC2626;background:#FEF2F2}
+html.dark .btn-danger-outline:hover{color:#F87171;background:#450A0A;border-color:#F87171}
+.filter-tab{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:.4rem .9rem;font-size:.85rem;font-weight:600}
+.filter-tab:hover{border-color:var(--accent);color:var(--accent)}
+.filter-tab-active{background:var(--accent);border-color:var(--accent);color:#fff!important}

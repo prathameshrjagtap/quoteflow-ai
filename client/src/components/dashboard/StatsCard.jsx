@@ -1,13 +1,9 @@
-export default function StatsCard({ title, value }) {
+export default function StatsCard({ title, value, sub }) {
   return (
-    <div className="bg-slate-900 rounded-xl p-6 border border-slate-800 hover:border-slate-700 transition">
-      <h3 className="text-slate-400">
-        {title}
-      </h3>
-
-      <p className="text-4xl font-bold mt-2">
-        {value}
-      </p>
+    <div className="kpi-card">
+      <h3 className="kpi-label">{title}</h3>
+      <p className="kpi-value">{value}</p>
+      {sub && <p className="kpi-sub">{sub}</p>}
     </div>
   );
 }

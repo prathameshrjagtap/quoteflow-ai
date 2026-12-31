@@ -54,13 +54,13 @@ export default function Quotes() {
   };
 
   const handleDelete = async (quote) => {
-    if (!window.confirm(`${quote.quote_number || "Quotation"} (${quote.customer_name}) delete kar dein? Ye wapas nahi aayega.`)) return;
+    if (!window.confirm(`Delete ${quote.quote_number || "this quotation"} (${quote.customer_name})? This cannot be undone.`)) return;
     try {
       await deleteQuote(quote.id);
       setQuotes((prev) => prev.filter((q) => q.id !== quote.id));
-      toast("Quotation delete ho gaya.");
+      toast("Quotation deleted.");
     } catch {
-      toast("Delete nahi ho paya. Dobara try kijiye.", "error");
+      toast("Could not delete. Please try again.", "error");
     }
   };
 
@@ -70,9 +70,9 @@ export default function Quotes() {
       setQuotes((prev) =>
         prev.map((q) => (q.id === id ? { ...q, status } : q))
       );
-      toast(`Status "${status}" ho gaya.`);
+      toast(`Status updated to "${status}".`);
     } catch {
-      toast("Status update nahi ho paya.", "error");
+      toast("Could not update the status.", "error");
     }
   };
 
@@ -109,7 +109,8 @@ export default function Quotes() {
       if (term) {
         const nameMatch = quote.customer_name.toLowerCase().includes(term);
         const emailMatch = quote.customer_email.toLowerCase().includes(term);
-        if (!nameMatch && !emailMatch) return false;
+        const numberMatch = (quote.quote_number || "").toLowerCase().includes(term);
+        if (!nameMatch && !emailMatch && !numberMatch) return false;
       }
       if (statusFilter !== "All" && (quote.status || "Draft") !== statusFilter)
         return false;
@@ -151,7 +152,7 @@ export default function Quotes() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-3xl font-bold">Saved Quotes</h2>
-          <p className="text-slate-400 mt-2">View all quotations.</p>
+          <p className="text-slate-400 mt-2">All your quotations in one place.</p>
         </div>
         <button
           onClick={() => navigate("/create-quote")}
@@ -161,27 +162,29 @@ export default function Quotes() {
         </button>
       </div>
 
+      {/* Status filter tabs */}
+      <div className="flex flex-wrap gap-2 mb-4">
+        {STATUS_OPTIONS.map((s) => (
+          <button
+            key={s}
+            onClick={() => setStatusFilter(s)}
+            className={`filter-tab ${statusFilter === s ? "filter-tab-active" : ""}`}
+          >
+            {s} ({s === "All" ? quotes.length : quotes.filter((q) => (q.status || "Draft") === s).length})
+          </button>
+        ))}
+      </div>
+
       {/* Search & Filters */}
       <div className="bg-slate-900 p-4 rounded-xl border border-slate-800 mb-6">
         <div className="flex flex-wrap gap-3">
           <input
             type="text"
-            placeholder="Search by name or email..."
+            placeholder="Search by customer name, email or quote number..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
           />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
-          >
-            {STATUS_OPTIONS.map((s) => (
-              <option key={s} value={s}>
-                {s === "All" ? "All Statuses" : s}
-              </option>
-            ))}
-          </select>
           <select
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
@@ -196,7 +199,7 @@ export default function Quotes() {
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="bg-slate-700 hover:bg-slate-600 transition-colors px-4 py-2 rounded-lg text-sm"
+              className="btn-outline"
             >
               Clear
             </button>
@@ -243,17 +246,17 @@ export default function Quotes() {
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {filteredQuotes.map((quote) => (
             <div
               key={quote.id}
               onClick={() => navigate(`/quotes/${quote.id}`)}
-              className="bg-slate-900 p-4 md:p-6 rounded-xl border border-slate-800 hover:border-blue-500 transition-all duration-200 cursor-pointer"
+              className="quote-row p-4 cursor-pointer"
             >
-              {/* Top row: name + status badge */}
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-lg md:text-2xl font-semibold">
+              {/* Top row: name + status badge, amount right */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2 flex-wrap min-w-0">
+                  <h3 className="text-lg font-semibold truncate">
                     {quote.customer_name}
                   </h3>
                   <span
@@ -264,27 +267,30 @@ export default function Quotes() {
                     {quote.status || "Draft"}
                   </span>
                 </div>
+                <div className="text-right shrink-0">
+                  <p className="text-lg font-bold">
+                    ₹{Number(quote.grand_total).toLocaleString("en-IN",{minimumFractionDigits:2})}
+                  </p>
+                  <p className="text-slate-500 text-xs">Total amount</p>
+                </div>
               </div>
 
-              <p className="text-slate-400 text-sm">{quote.customer_email}</p>
-              <p className="text-slate-500 text-xs mt-1">
+              <p className="text-slate-400 text-sm mt-1">{quote.customer_email}</p>
+              <p className="text-slate-500 text-xs mt-0.5">
                 {quote.quote_number} · {new Date(quote.created_at).toLocaleDateString("en-IN", {
                   day: "numeric", month: "short", year: "numeric",
                 })}
               </p>
-              <p className="mt-2 text-base font-semibold">
-                ₹{Number(quote.grand_total).toLocaleString("en-IN",{minimumFractionDigits:2})}
-              </p>
 
               {/* Actions row */}
               <div
-                className="flex gap-2 mt-4"
+                className="flex flex-wrap gap-2 mt-3"
                 onClick={(e) => e.stopPropagation()}
               >
                 <select
                   value={quote.status || "Draft"}
                   onChange={(e) => handleStatusChange(quote.id, e.target.value)}
-                  className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                  className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
                 >
                   <option value="Draft">Draft</option>
                   <option value="Sent">Sent</option>
@@ -299,7 +305,7 @@ export default function Quotes() {
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className="bg-green-600 hover:bg-green-700 transition-colors px-4 py-2 rounded-lg text-sm"
+                  className="btn-outline"
                 >
                   WhatsApp
                 </a>
@@ -317,7 +323,7 @@ export default function Quotes() {
                 </button>
                 <button
                   onClick={() => handleDelete(quote)}
-                  className="bg-red-600 hover:bg-red-700 transition-colors px-4 py-2 rounded-lg text-sm"
+                  className="btn-danger-outline"
                 >
                   Delete
                 </button>
