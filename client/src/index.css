@@ -249,3 +249,11 @@ html.light .text-yellow-400{color:#B45309!important}
 @media print{
   .quote-document .quote-payment,.quote-document .quote-signature{break-inside:avoid}
 }
+
+/* Templates R11: payment/signature blocks never orphan in print;
+   Boxed bands and Minimal lines keep exact colours on paper. */
+@media print{
+  .quote-document .quote-payment,
+  .quote-document .quote-signature{break-inside:avoid}
+  .quote-document{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

@@ -176,7 +176,8 @@ export default function QuoteDetails() {
             subtotal={Number(quote.subtotal)} gst={Number(quote.gst)}
             grandTotal={Number(quote.grand_total)} terms={quote.terms}
             validityDays={quote.validity_days} payments={payments}
-            showBranding={!planInfo?.isPro} />
+            showBranding={!planInfo?.isPro}
+              isPro={!!planInfo?.isPro} />
         </div>
         <div className="preview-side">
           <div className="preview-card">
@@ -376,6 +377,7 @@ export default function QuoteDetails() {
             validityDays={quote.validity_days}
             payments={payments}
             showBranding={!planInfo?.isPro}
+              isPro={!!planInfo?.isPro}
           />
         </div>
       </div>

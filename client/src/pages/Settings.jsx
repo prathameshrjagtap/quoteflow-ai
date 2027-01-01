@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
-import { fetchSettings, saveSettings } from "../lib/db";
+import { fetchSettings, saveSettings, fetchPlan } from "../lib/db";
+import { QUOTATION_TEMPLATES, BRAND_COLORS } from "../lib/quotationTemplates";
 import { normalizeSettings } from "../lib/normalizeSettings";
 import { DEFAULT_TERMS } from "../lib/terms";
 
@@ -35,6 +36,9 @@ export default function Settings() {
   const [showBankDetails, setShowBankDetails] = useState(true);
   const [showSignature, setShowSignature] = useState(false);
   const [signatureBase64, setSignatureBase64] = useState("");
+  const [quotationTemplate, setQuotationTemplate] = useState("classic");
+  const [brandColor, setBrandColor] = useState("emerald");
+  const [isPro, setIsPro] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -47,7 +51,11 @@ export default function Settings() {
   useEffect(() => {
     async function load() {
       try {
-        const raw = await fetchSettings(user.id);
+        const [raw, plan] = await Promise.all([
+          fetchSettings(user.id),
+          fetchPlan(user.id).catch(() => null),
+        ]);
+        setIsPro(!!plan?.isPro);
         if (raw) {
           const s = normalizeSettings(raw);
           setCompanyName(s.companyName);
@@ -69,6 +77,8 @@ export default function Settings() {
           setShowBankDetails(s.showBankDetails !== false);
           setShowSignature(s.showSignature === true);
           setSignatureBase64(s.signatureBase64 || "");
+          setQuotationTemplate(s.quotationTemplate || "classic");
+          setBrandColor(s.brandColor || "emerald");
           cacheToLocalStorage(s);
         }
       } catch (err) {
@@ -168,6 +178,8 @@ export default function Settings() {
       showBankDetails,
       showSignature,
       signatureBase64,
+      quotationTemplate,
+      brandColor,
     };
 
     try {
@@ -323,6 +335,111 @@ export default function Settings() {
                 rows={3} className={inputClass + " resize-none"} />
             </div>
           </div>
+        </div>
+
+
+        {/* Quotation Template + Brand Colour */}
+        <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800">
+          <h3 className="text-lg font-semibold mb-1">Quotation Template</h3>
+          <p className="text-slate-500 text-sm mb-4">
+            Choose once — every quotation PDF uses this design.
+            {!isPro && " Classic in emerald is free; Boxed, Minimal and brand colours are part of Pro."}
+          </p>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {QUOTATION_TEMPLATES.map((tpl) => {
+              const locked = !isPro && tpl.key !== "classic";
+              const selected = quotationTemplate === tpl.key;
+              const swatch = BRAND_COLORS.find((c) => c.key === brandColor) || BRAND_COLORS[0];
+              return (
+                <button
+                  key={tpl.key}
+                  type="button"
+                  onClick={() => { if (!locked) setQuotationTemplate(tpl.key); }}
+                  className={`text-left rounded-xl border p-3 transition-colors ${
+                    selected ? "border-emerald-500" : "border-slate-700 hover:border-slate-500"
+                  } ${locked ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}`}
+                  aria-pressed={selected}
+                >
+                  {/* Mini design preview (pure CSS, no images) */}
+                  <div className={`bg-white rounded-md p-2 h-24 ${tpl.key === "boxed" ? "border-2" : "border border-slate-200"}`}
+                    style={tpl.key === "boxed" ? { borderColor: swatch.hex } : undefined}>
+                    <div className="h-2 w-3/5 rounded" style={{ backgroundColor: swatch.hex }} />
+                    <div className="mt-1.5 h-1.5 w-2/5 rounded bg-slate-300" />
+                    {tpl.key === "boxed" ? (
+                      <>
+                        <div className="mt-2 h-2.5 rounded-sm" style={{ backgroundColor: swatch.hex }} />
+                        <div className="mt-1.5 space-y-1">
+                          <div className="h-1.5 rounded bg-slate-200" />
+                          <div className="h-1.5 rounded bg-slate-200" />
+                        </div>
+                        <div className="mt-1.5 h-2.5 rounded-sm" style={{ backgroundColor: swatch.hex }} />
+                      </>
+                    ) : tpl.key === "minimal" ? (
+                      <div className="mt-3 space-y-2">
+                        <div className="h-px bg-slate-300" />
+                        <div className="h-1.5 w-4/5 rounded bg-slate-200" />
+                        <div className="h-1.5 w-3/5 rounded bg-slate-200" />
+                      </div>
+                    ) : (
+                      <>
+                        <div className="mt-2 h-2.5 rounded-sm" style={{ backgroundColor: swatch.soft }} />
+                        <div className="mt-1.5 space-y-1">
+                          <div className="h-1.5 rounded bg-slate-200" />
+                          <div className="h-1.5 rounded bg-slate-200" />
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <p className="mt-2 font-medium text-sm flex items-center gap-2">
+                    {tpl.label}
+                    {locked && (
+                      <span className="text-[11px] font-bold uppercase tracking-wide bg-amber-500/15 text-amber-500 border border-amber-500/40 rounded-full px-2 py-0.5">Pro</span>
+                    )}
+                    {selected && !locked && <span className="text-emerald-500 text-xs">Selected</span>}
+                  </p>
+                  <p className="text-slate-500 text-xs mt-0.5">{tpl.hint}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="text-slate-400 text-sm mt-5 mb-2">Brand colour</p>
+          <div className="flex flex-wrap gap-3">
+            {BRAND_COLORS.map((c) => {
+              const locked = !isPro && c.key !== "emerald";
+              const selected = brandColor === c.key;
+              return (
+                <button
+                  key={c.key}
+                  type="button"
+                  onClick={() => { if (!locked) setBrandColor(c.key); }}
+                  className={`flex items-center gap-2 rounded-full border px-3 py-2 text-sm transition-colors ${
+                    selected ? "border-emerald-500" : "border-slate-700 hover:border-slate-500"
+                  } ${locked ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}`}
+                  aria-pressed={selected}
+                >
+                  <span className="h-5 w-5 rounded-full border border-white/20" style={{ backgroundColor: c.hex }} />
+                  {c.label}
+                  {locked && (
+                    <span className="text-[11px] font-bold uppercase tracking-wide bg-amber-500/15 text-amber-500 border border-amber-500/40 rounded-full px-2 py-0.5">Pro</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {!isPro && (
+            <p className="text-slate-500 text-sm mt-4">
+              Want Boxed, Minimal or your own brand colour?{" "}
+              <a
+                href={`https://wa.me/918600540393?text=${encodeURIComponent("Hello, I want to activate the Quotarc Pro founding offer (₹1,999/year) for quotation templates and brand colour. My registered email is: ")}`}
+                target="_blank" rel="noreferrer"
+                className="text-emerald-500 font-medium underline underline-offset-2"
+              >
+                Activate Pro on WhatsApp
+              </a>{" "}
+              or see <a href="/pricing" className="text-emerald-500 font-medium underline underline-offset-2">pricing</a>.
+            </p>
+          )}
         </div>
 
         {/* Payment Details */}

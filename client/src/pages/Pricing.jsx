@@ -13,6 +13,7 @@ const FREE = [
   "Your company logo and branding",
   "Default terms and validity",
   "One payment entry per quotation (advance)",
+  "Classic quotation template",
   "Small \u201cGenerated with Quotarc\u201d footer",
 ];
 
@@ -22,6 +23,7 @@ const PRO = [
   "Full payment tracking + PDF receipt",
   "Custom terms and validity",
   "Customer history and dashboard totals",
+  "All 3 quotation templates + your brand colour",
   "Priority WhatsApp support + setup help",
 ];
 
@@ -32,6 +34,7 @@ const COMPARISON = [
   ["Payment tracking", "1 entry per quotation", "Full tracking + receipt"],
   ["Terms and validity", "Default", "Custom"],
   ["Customer history", "Basic list", "Full history + totals"],
+  ["Quotation templates", "Classic", "Classic, Boxed, Minimal + brand colour"],
   ["Support", "Standard", "Priority + setup help"],
 ];
 

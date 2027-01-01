@@ -32,5 +32,9 @@ export function normalizeSettings(raw) {
     showBankDetails:   raw.show_bank_details   ?? raw.showBankDetails    ?? true,
     showSignature:     raw.show_signature      ?? raw.showSignature      ?? false,
     signatureBase64:   raw.signature_base64    ?? raw.signatureBase64    ?? "",
+    quotationTemplate: ["classic","boxed","minimal"].includes(raw.quotation_template ?? raw.quotationTemplate)
+      ? (raw.quotation_template ?? raw.quotationTemplate) : "classic",
+    brandColor: ["emerald","maroon","navy","charcoal"].includes(raw.brand_color ?? raw.brandColor)
+      ? (raw.brand_color ?? raw.brandColor) : "emerald",
   };
 }

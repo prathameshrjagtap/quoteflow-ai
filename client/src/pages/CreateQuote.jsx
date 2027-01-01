@@ -701,6 +701,7 @@ export default function CreateQuote() {
               validityDays={generatedQuote.validity_days ?? validityDays}
               aiSummary={aiSummary}
               showBranding={!planInfo?.isPro}
+              isPro={!!planInfo?.isPro}
             />
           </div>
 

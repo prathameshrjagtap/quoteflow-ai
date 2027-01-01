@@ -405,6 +405,7 @@ export default function EditQuote() {
               terms={savedQuote.terms ?? terms}
               validityDays={savedQuote.validity_days ?? validityDays}
               showBranding={!planInfo?.isPro}
+              isPro={!!planInfo?.isPro}
             />
           </div>
           <button

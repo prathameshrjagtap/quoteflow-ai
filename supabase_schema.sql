@@ -73,6 +73,8 @@ create table if not exists public.settings (
   show_bank_details   boolean not null default true,
   show_signature      boolean not null default false,
   signature_base64    text not null default '',
+  quotation_template  text not null default 'classic' check (quotation_template in ('classic','boxed','minimal')),
+  brand_color         text not null default 'emerald' check (brand_color in ('emerald','maroon','navy','charcoal')),
   updated_at    timestamptz not null default now()
 );
 

@@ -25,6 +25,16 @@ function stripBank(payload) {
   for (const c of BANK_COLUMNS) delete rest[c];
   return rest;
 }
+const TEMPLATE_COLUMNS = ["quotation_template", "brand_color"];
+function isMissingTemplateColumn(error) {
+  const msg = String(error?.message || error?.details || "");
+  return TEMPLATE_COLUMNS.some((c) => msg.includes(c)) && /column|schema cache/.test(msg);
+}
+function stripTemplate(payload) {
+  const rest = { ...payload };
+  for (const c of TEMPLATE_COLUMNS) delete rest[c];
+  return rest;
+}
 function cleanValidity(days) {
   const n = Number(days);
   return Number.isFinite(n) && n > 0 ? Math.min(365, Math.round(n)) : null;
@@ -281,16 +291,21 @@ export async function saveSettings(userId, settings) {
     show_bank_details: settings.showBankDetails !== false,
     show_signature: settings.showSignature === true,
     signature_base64: validateImage(settings.signatureBase64, "signature"),
+    quotation_template: ["classic","boxed","minimal"].includes(settings.quotationTemplate) ? settings.quotationTemplate : "classic",
+    brand_color: ["emerald","maroon","navy","charcoal"].includes(settings.brandColor) ? settings.brandColor : "emerald",
     updated_at: new Date().toISOString(),
   };
   let { error } = await supabase.from("settings").upsert(payload, { onConflict: "user_id" });
   // Graceful degradation if the owner has not run the bank-details SQL yet:
   // retry without the new columns so existing settings still save.
+  if (error && isMissingTemplateColumn(error)) {
+    ({ error } = await supabase.from("settings").upsert(stripTemplate(payload), { onConflict: "user_id" }));
+  }
   if (error && isMissingBankColumn(error)) {
-    ({ error } = await supabase.from("settings").upsert(stripBank(payload), { onConflict: "user_id" }));
+    ({ error } = await supabase.from("settings").upsert(stripTemplate(stripBank(payload)), { onConflict: "user_id" }));
   }
   if (error && isMissingTermsColumn(error)) {
-    ({ error } = await supabase.from("settings").upsert(stripBank(stripTerms(payload)), { onConflict: "user_id" }));
+    ({ error } = await supabase.from("settings").upsert(stripTemplate(stripBank(stripTerms(payload))), { onConflict: "user_id" }));
   }
   if (error) throw error;
 }
