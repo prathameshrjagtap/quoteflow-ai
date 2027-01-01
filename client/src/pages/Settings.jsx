@@ -183,12 +183,16 @@ export default function Settings() {
     };
 
     try {
-      await saveSettings(user.id, settings);
+      const result = await saveSettings(user.id, settings);
       cacheToLocalStorage(settings);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
+      if (result?.warning) {
+        setSaveError(result.warning);
+      } else {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+      }
     } catch (err) {
-      setSaveError("Failed to save settings. Please try again.");
+      setSaveError(`Failed to save settings. ${err?.code ? `(${err.code}) ` : ""}${err?.message || "Please try again."}`);
       console.error(err);
     } finally {
       setSaving(false);

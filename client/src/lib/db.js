@@ -295,19 +295,40 @@ export async function saveSettings(userId, settings) {
     brand_color: ["emerald","maroon","navy","charcoal"].includes(settings.brandColor) ? settings.brandColor : "emerald",
     updated_at: new Date().toISOString(),
   };
-  let { error } = await supabase.from("settings").upsert(payload, { onConflict: "user_id" });
-  // Graceful degradation if the owner has not run the bank-details SQL yet:
-  // retry without the new columns so existing settings still save.
-  if (error && isMissingTemplateColumn(error)) {
-    ({ error } = await supabase.from("settings").upsert(stripTemplate(payload), { onConflict: "user_id" }));
+  // Try the full payload first. If the database rejects the newest
+  // columns for ANY reason (SQL not run yet, stale PostgREST schema
+  // cache, or a check constraint that does not match), retry with
+  // progressively older column sets so the rest of Settings still
+  // saves, and report exactly what was dropped instead of failing
+  // the whole save with a generic message.
+  const attempts = [
+    { body: payload, dropped: [] },
+    { body: stripTemplate(payload), dropped: ["template"] },
+    { body: stripTemplate(stripBank(payload)), dropped: ["template", "bank"] },
+    { body: stripTemplate(stripBank(stripTerms(payload))), dropped: ["template", "bank", "terms"] },
+  ];
+  let lastError = null;
+  for (const attempt of attempts) {
+    const { error } = await supabase.from("settings").upsert(attempt.body, { onConflict: "user_id" });
+    if (!error) {
+      return {
+        dropped: attempt.dropped,
+        warning: attempt.dropped.length
+          ? `Saved, but ${attempt.dropped.join(" + ")} could not be saved yet. Please run the latest Quotarc SQL in Supabase, then save again. (${lastError?.code || "DB"}: ${lastError?.message || "unknown error"})`
+          : "",
+      };
+    }
+    lastError = error;
+    // Only keep stripping for schema/constraint-type rejections.
+    // Auth/network/RLS errors will fail every attempt the same way.
+    const msg = String(error?.message || "");
+    const strippable =
+      error?.code === "PGRST204" || error?.code === "23514" || error?.code === "42703" ||
+      /column|schema cache|check constraint/i.test(msg) ||
+      isMissingTemplateColumn(error) || isMissingBankColumn(error) || isMissingTermsColumn(error);
+    if (!strippable) break;
   }
-  if (error && isMissingBankColumn(error)) {
-    ({ error } = await supabase.from("settings").upsert(stripTemplate(stripBank(payload)), { onConflict: "user_id" }));
-  }
-  if (error && isMissingTermsColumn(error)) {
-    ({ error } = await supabase.from("settings").upsert(stripTemplate(stripBank(stripTerms(payload))), { onConflict: "user_id" }));
-  }
-  if (error) throw error;
+  throw lastError;
 }
 
 // ─── PLAN (Free / Pro) ───────────────────────────────────────────────────────
