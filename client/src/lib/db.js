@@ -12,6 +12,19 @@ function stripTerms(payload) {
   const { terms, validity_days, ...rest } = payload;
   return rest;
 }
+const BANK_COLUMNS = [
+  "bank_account_holder", "bank_name", "bank_account_number", "bank_ifsc",
+  "bank_branch", "upi_id", "pan_number", "show_bank_details", "show_signature", "signature_base64",
+];
+function isMissingBankColumn(error) {
+  const msg = String(error?.message || error?.details || "");
+  return BANK_COLUMNS.some((c) => msg.includes(c)) && /column|schema cache/.test(msg);
+}
+function stripBank(payload) {
+  const rest = { ...payload };
+  for (const c of BANK_COLUMNS) delete rest[c];
+  return rest;
+}
 function cleanValidity(days) {
   const n = Number(days);
   return Number.isFinite(n) && n > 0 ? Math.min(365, Math.round(n)) : null;
@@ -22,12 +35,13 @@ function cleanValidity(days) {
 export function cleanText(value, max = 200) {
   return String(value ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, max);
 }
-function validateLogo(logo) {
-  if (!logo) return "";
-  const ok = /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(logo);
-  if (!ok || logo.length > 700000) throw new Error("The logo must be a PNG, JPG or WebP image smaller than 500KB.");
-  return logo;
+function validateImage(value, label) {
+  if (!value) return "";
+  const ok = /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(value);
+  if (!ok || value.length > 700000) throw new Error(`The ${label} must be a PNG, JPG or WebP image smaller than 500KB.`);
+  return value;
 }
+function validateLogo(logo) { return validateImage(logo, "logo"); }
 
 function validateItems(items) {
   if (!Array.isArray(items) || items.length === 0) {
@@ -257,11 +271,26 @@ export async function saveSettings(userId, settings) {
     logo_base64: validateLogo(settings.logoBase64),
     terms: (settings.terms || "").trim(),
     validity_days: cleanValidity(settings.validityDays) ?? 15,
+    bank_account_holder: cleanText(settings.bankAccountHolder, 120),
+    bank_name: cleanText(settings.bankName, 120),
+    bank_account_number: cleanText(settings.bankAccountNumber, 34),
+    bank_ifsc: cleanText(settings.bankIfsc, 11).toUpperCase(),
+    bank_branch: cleanText(settings.bankBranch, 120),
+    upi_id: cleanText(settings.upiId, 80),
+    pan_number: cleanText(settings.panNumber, 10).toUpperCase(),
+    show_bank_details: settings.showBankDetails !== false,
+    show_signature: settings.showSignature === true,
+    signature_base64: validateImage(settings.signatureBase64, "signature"),
     updated_at: new Date().toISOString(),
   };
   let { error } = await supabase.from("settings").upsert(payload, { onConflict: "user_id" });
+  // Graceful degradation if the owner has not run the bank-details SQL yet:
+  // retry without the new columns so existing settings still save.
+  if (error && isMissingBankColumn(error)) {
+    ({ error } = await supabase.from("settings").upsert(stripBank(payload), { onConflict: "user_id" }));
+  }
   if (error && isMissingTermsColumn(error)) {
-    ({ error } = await supabase.from("settings").upsert(stripTerms(payload), { onConflict: "user_id" }));
+    ({ error } = await supabase.from("settings").upsert(stripBank(stripTerms(payload)), { onConflict: "user_id" }));
   }
   if (error) throw error;
 }

@@ -35,6 +35,16 @@ export default function QuotePreview({
       ? Math.round((gst / subtotal) * 100)
       : 0;
   const quoteDate = createdAt ? new Date(createdAt) : new Date();
+  const paymentRows = [
+    ["Account holder", s.bankAccountHolder],
+    ["Bank", s.bankName],
+    ["Account number", s.bankAccountNumber],
+    ["IFSC", s.bankIfsc],
+    ["Branch", s.bankBranch],
+    ["UPI ID", s.upiId],
+    ["PAN", s.panNumber],
+  ].filter(([, v]) => String(v || "").trim());
+  const showPaymentDetails = s.showBankDetails !== false && paymentRows.length > 0;
 
   return (
     <div className="quote-document mt-6 rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm sm:p-10">
@@ -188,6 +198,23 @@ export default function QuotePreview({
         </div>
       )}
 
+      {/* Payment details (bank / UPI / PAN from Settings) */}
+      {showPaymentDetails && (
+        <div className="quote-payment mt-8 max-w-md rounded-lg border border-slate-200 p-4">
+          <h3 className="text-sm font-bold uppercase tracking-widest text-emerald-700">
+            Payment Details
+          </h3>
+          <dl className="mt-2 space-y-1 text-sm">
+            {paymentRows.map(([label, value]) => (
+              <div key={label} className="flex flex-wrap gap-x-2">
+                <dt className="font-medium text-slate-500">{label}:</dt>
+                <dd className="break-all font-medium text-slate-800">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
       {/* Terms */}
       <div className="quote-terms mt-10 border-t border-slate-200 pt-6">
         <h3 className="text-sm font-bold uppercase tracking-widest text-emerald-700">
@@ -203,6 +230,35 @@ export default function QuotePreview({
           </p>
         )}
       </div>
+
+      {/* Signature block (opt-in from Settings) */}
+      {s.showSignature === true && (
+        <div className="quote-signature mt-12 flex flex-wrap items-end justify-between gap-8 text-sm text-slate-600">
+          <div>
+            <div className="h-12" />
+            <p className="border-t border-slate-300 pt-2">Customer Signature</p>
+          </div>
+          <div className="text-right">
+            {s.signatureBase64 ? (
+              <img
+                src={s.signatureBase64}
+                alt="Signature"
+                className="ml-auto h-12 max-w-[180px] object-contain"
+              />
+            ) : (
+              <div className="h-12" />
+            )}
+            <p className="border-t border-slate-300 pt-2">
+              Authorised Signatory
+              {s.companyName && (
+                <span className="block font-semibold text-slate-800">
+                  For {s.companyName}
+                </span>
+              )}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-5 text-sm text-slate-500">

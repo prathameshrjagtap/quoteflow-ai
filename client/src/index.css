@@ -244,3 +244,8 @@ html.light .border-amber-700{border-color:#FDE68A!important}
 html.light .text-blue-400{color:#2563EB!important}
 html.light .text-green-400{color:#15803D!important}
 html.light .text-yellow-400{color:#B45309!important}
+
+/* Bank details + signature blocks: never split across print pages. */
+@media print{
+  .quote-document .quote-payment,.quote-document .quote-signature{break-inside:avoid}
+}

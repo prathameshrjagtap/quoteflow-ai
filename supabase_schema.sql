@@ -63,6 +63,16 @@ create table if not exists public.settings (
   gst_rate      numeric(5,2) not null default 18,
   terms         text not null default '',
   validity_days integer not null default 15 check (validity_days between 1 and 365),
+  bank_account_holder text not null default '',
+  bank_name           text not null default '',
+  bank_account_number text not null default '',
+  bank_ifsc           text not null default '',
+  bank_branch         text not null default '',
+  upi_id              text not null default '',
+  pan_number          text not null default '',
+  show_bank_details   boolean not null default true,
+  show_signature      boolean not null default false,
+  signature_base64    text not null default '',
   updated_at    timestamptz not null default now()
 );
 

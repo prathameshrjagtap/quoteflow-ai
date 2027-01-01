@@ -8,6 +8,10 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[6-9]\d{9}$/;
 const GST_REGEX   = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z0-9]{1}Z[A-Z0-9]{1}$/;
 const GST_RATE_OPTIONS = [0, 5, 12, 18, 28];
+// Format hints only — unusual but valid values are never hard-blocked.
+const IFSC_REGEX = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const UPI_REGEX = /^[\w.\-]{2,}@[a-zA-Z]{2,}$/;
 
 export default function Settings() {
   const { user } = useAuth();
@@ -21,6 +25,16 @@ export default function Settings() {
   const [logoBase64, setLogoBase64] = useState("");
   const [terms, setTerms] = useState("");
   const [validityDays, setValidityDays] = useState(15);
+  const [bankAccountHolder, setBankAccountHolder] = useState("");
+  const [bankName, setBankName] = useState("");
+  const [bankAccountNumber, setBankAccountNumber] = useState("");
+  const [bankIfsc, setBankIfsc] = useState("");
+  const [bankBranch, setBankBranch] = useState("");
+  const [upiId, setUpiId] = useState("");
+  const [panNumber, setPanNumber] = useState("");
+  const [showBankDetails, setShowBankDetails] = useState(true);
+  const [showSignature, setShowSignature] = useState(false);
+  const [signatureBase64, setSignatureBase64] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -28,6 +42,7 @@ export default function Settings() {
   const [saveError, setSaveError] = useState("");
 
   const fileInputRef = useRef(null);
+  const signatureInputRef = useRef(null);
 
   useEffect(() => {
     async function load() {
@@ -44,6 +59,16 @@ export default function Settings() {
           setLogoBase64(s.logoBase64);
           setTerms(s.terms || "");
           setValidityDays(s.validityDays || 15);
+          setBankAccountHolder(s.bankAccountHolder || "");
+          setBankName(s.bankName || "");
+          setBankAccountNumber(s.bankAccountNumber || "");
+          setBankIfsc(s.bankIfsc || "");
+          setBankBranch(s.bankBranch || "");
+          setUpiId(s.upiId || "");
+          setPanNumber(s.panNumber || "");
+          setShowBankDetails(s.showBankDetails !== false);
+          setShowSignature(s.showSignature === true);
+          setSignatureBase64(s.signatureBase64 || "");
           cacheToLocalStorage(s);
         }
       } catch (err) {
@@ -73,6 +98,30 @@ export default function Settings() {
     const reader = new FileReader();
     reader.onload = (ev) => setLogoBase64(ev.target.result);
     reader.readAsDataURL(file);
+  };
+
+  const handleSignatureUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      alert("Please upload a PNG, JPG or WebP image of your signature.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Image must be smaller than 2 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setSignatureBase64(ev.target.result);
+      setShowSignature(true);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeSignature = () => {
+    setSignatureBase64("");
+    if (signatureInputRef.current) signatureInputRef.current.value = "";
   };
 
   const removeLogo = () => {
@@ -109,6 +158,16 @@ export default function Settings() {
       logoBase64,
       terms,
       validityDays: Number(validityDays) || 15,
+      bankAccountHolder: bankAccountHolder.trim(),
+      bankName: bankName.trim(),
+      bankAccountNumber: bankAccountNumber.trim(),
+      bankIfsc: bankIfsc.trim().toUpperCase(),
+      bankBranch: bankBranch.trim(),
+      upiId: upiId.trim(),
+      panNumber: panNumber.trim().toUpperCase(),
+      showBankDetails,
+      showSignature,
+      signatureBase64,
     };
 
     try {
@@ -263,6 +322,106 @@ export default function Settings() {
                 value={address} onChange={(e) => setAddress(e.target.value)}
                 rows={3} className={inputClass + " resize-none"} />
             </div>
+          </div>
+        </div>
+
+        {/* Payment Details */}
+        <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800">
+          <h3 className="text-lg font-semibold mb-1">Payment Details</h3>
+          <p className="text-slate-500 text-sm mb-4">
+            Fill once — these appear on every quotation so your customer knows where to pay. Leave a field blank and it simply will not show.
+          </p>
+          <div className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-slate-400 text-sm mb-1">Account Holder Name</label>
+                <input type="text" placeholder="e.g. Sharma Interiors" maxLength={120} value={bankAccountHolder}
+                  onChange={(e) => setBankAccountHolder(e.target.value)} className={inputClass} />
+              </div>
+              <div>
+                <label className="block text-slate-400 text-sm mb-1">Bank Name</label>
+                <input type="text" placeholder="e.g. State Bank of India" maxLength={120} value={bankName}
+                  onChange={(e) => setBankName(e.target.value)} className={inputClass} />
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-slate-400 text-sm mb-1">Account Number</label>
+                <input type="text" inputMode="numeric" placeholder="Bank account number" maxLength={34} value={bankAccountNumber}
+                  onChange={(e) => setBankAccountNumber(e.target.value.replace(/[^0-9 ]/g, ""))} className={inputClass} />
+              </div>
+              <div>
+                <label className="block text-slate-400 text-sm mb-1">IFSC Code</label>
+                <input type="text" placeholder="e.g. SBIN0123456" maxLength={11} value={bankIfsc}
+                  onChange={(e) => setBankIfsc(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} className={inputClass} />
+                {bankIfsc.trim() && !IFSC_REGEX.test(bankIfsc.trim().toUpperCase()) && (
+                  <p className="text-amber-500 text-xs mt-1">This does not look like a standard 11-character IFSC. You can still save it — please double-check.</p>
+                )}
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-slate-400 text-sm mb-1">Branch <span className="text-slate-600">(optional)</span></label>
+                <input type="text" placeholder="e.g. Baner, Pune" maxLength={120} value={bankBranch}
+                  onChange={(e) => setBankBranch(e.target.value)} className={inputClass} />
+              </div>
+              <div>
+                <label className="block text-slate-400 text-sm mb-1">UPI ID</label>
+                <input type="text" placeholder="e.g. yourname@okhdfcbank" maxLength={80} value={upiId}
+                  onChange={(e) => setUpiId(e.target.value.trim())} className={inputClass} />
+                {upiId.trim() && !UPI_REGEX.test(upiId.trim()) && (
+                  <p className="text-amber-500 text-xs mt-1">This does not look like a standard UPI ID (name@bank). You can still save it — please double-check.</p>
+                )}
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-slate-400 text-sm mb-1">PAN Number</label>
+                <input type="text" placeholder="e.g. ABCDE1234F" maxLength={10} value={panNumber}
+                  onChange={(e) => setPanNumber(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} className={inputClass} />
+                {panNumber.trim() && !PAN_REGEX.test(panNumber.trim().toUpperCase()) && (
+                  <p className="text-amber-500 text-xs mt-1">This does not look like a standard 10-character PAN. You can still save it — please double-check.</p>
+                )}
+              </div>
+            </div>
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" checked={showBankDetails}
+                onChange={(e) => setShowBankDetails(e.target.checked)}
+                className="h-5 w-5 accent-emerald-600" />
+              <span className="text-sm">Show bank details on quotation</span>
+            </label>
+            <div>
+              <label className="block text-slate-400 text-sm mb-1">Signature Image <span className="text-slate-600">(optional — photo/scan of your signature, PNG/JPG/WebP, max 2 MB)</span></label>
+              <div className="flex items-center gap-4">
+                <div className="h-16 w-40 rounded-lg border border-slate-700 bg-white flex items-center justify-center shrink-0 overflow-hidden">
+                  {signatureBase64 ? (
+                    <img src={signatureBase64} alt="Signature preview" className="max-h-full max-w-full object-contain" />
+                  ) : (
+                    <span className="text-slate-500 text-xs text-center px-2">No signature image — blank space to sign by hand</span>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <input ref={signatureInputRef} type="file" accept="image/png,image/jpeg,image/webp"
+                    onChange={handleSignatureUpload} className="hidden" id="signature-upload" />
+                  <label htmlFor="signature-upload"
+                    className="inline-block bg-emerald-600 hover:bg-emerald-700 transition-colors px-4 py-2 rounded-lg text-sm font-medium cursor-pointer">
+                    {signatureBase64 ? "Change Signature" : "Upload Signature"}
+                  </label>
+                  {signatureBase64 && (
+                    <button onClick={removeSignature}
+                      className="block text-red-400 hover:text-red-300 text-sm transition-colors">
+                      Remove signature
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" checked={showSignature}
+                onChange={(e) => setShowSignature(e.target.checked)}
+                className="h-5 w-5 accent-emerald-600" />
+              <span className="text-sm">Show signature block <span className="text-slate-500">(Customer Signature + Authorised Signatory)</span></span>
+            </label>
           </div>
         </div>
 
