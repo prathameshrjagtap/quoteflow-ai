@@ -100,7 +100,8 @@ img,table{max-width:100%}
 .hamburger-line{background:var(--text,#ffffff)}
 @media screen and (max-width:767px){
   /* Create/Edit inputs full width, no half-width fields */
-  main input,main select,main textarea{width:100%;max-width:100%;box-sizing:border-box}
+  main input:not([type="checkbox"]):not([type="radio"]),main select,main textarea{width:100%;max-width:100%;box-sizing:border-box}
+  main input[type="checkbox"],main input[type="radio"]{width:1.1rem;height:1.1rem;min-height:0;flex:none;accent-color:#059669}
   /* Floating Add bar must not cover fields/buttons at page end */
   main{padding-bottom:7rem!important}
   /* Settings/helper text wraps instead of clipping */

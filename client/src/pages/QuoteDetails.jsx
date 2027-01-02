@@ -6,7 +6,7 @@ import { useToast } from "../components/Toast";
 import { useAuth } from "../context/AuthContext";
 import QuotePreview from "../components/quote/QuotePreview";
 import { normalizeSettings } from "../lib/normalizeSettings";
-import { quoteSummary, whatsappUrl, copyText } from "../lib/share";
+import { quoteSummary, whatsappUrl, copyText, formatINR } from "../lib/share";
 
 export default function QuoteDetails() {
   const { id } = useParams();
@@ -240,24 +240,22 @@ export default function QuoteDetails() {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full min-w-[540px]">
                 <thead>
                   <tr className="border-b border-slate-700">
-                    <th className="text-left py-4">Item</th>
-                    <th className="text-left py-4">Qty</th>
-                    <th className="text-left py-4">Price</th>
-                    <th className="text-left py-4">Total</th>
+                    <th className="text-left py-4 pr-4">Item</th>
+                    <th className="text-left py-4 pr-4">Qty</th>
+                    <th className="text-left py-4 pr-4">Price</th>
+                    <th className="text-right py-4">Total</th>
                   </tr>
                 </thead>
                 <tbody>
                   {quote.items.map((item, index) => (
                     <tr key={index} className="border-b border-slate-800">
-                      <td className="py-4">{item.itemName}</td>
-                      <td className="py-4">{item.quantity}</td>
-                      <td className="py-4">₹{item.price}</td>
-                      <td className="py-4 font-medium">
-                        ₹{(item.quantity * item.price).toFixed(2)}
-                      </td>
+                      <td className="py-4 pr-4">{item.itemName}</td>
+                      <td className="py-4 pr-4 whitespace-nowrap">{item.quantity}</td>
+                      <td className="py-4 pr-4 whitespace-nowrap">{formatINR(item.price)}</td>
+                      <td className="py-4 font-medium text-right whitespace-nowrap">{formatINR(item.quantity * item.price)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -268,7 +266,7 @@ export default function QuoteDetails() {
               <div className="space-y-3">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span>₹{Number(quote.subtotal).toFixed(2)}</span>
+                  <span>{formatINR(quote.subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>
@@ -278,13 +276,11 @@ export default function QuoteDetails() {
                       : 0}
                     %)
                   </span>
-                  <span>₹{Number(quote.gst).toFixed(2)}</span>
+                  <span>{formatINR(quote.gst)}</span>
                 </div>
                 <div className="border-t border-slate-700 pt-4 flex justify-between text-3xl font-bold">
                   <span>Total</span>
-                  <span className="text-green-400">
-                    ₹{Number(quote.grand_total).toFixed(2)}
-                  </span>
+                  <span className="text-green-400">{formatINR(quote.grand_total)}</span>
                 </div>
               </div>
             </div>
@@ -298,18 +294,18 @@ export default function QuoteDetails() {
         <p className="text-slate-400 text-sm mb-5">
           Advance or balance — record every payment here and the balance updates automatically.
         </p>
-        <div className="grid grid-cols-3 gap-3 mb-6 text-center">
-          <div className="rounded-xl bg-slate-950 border border-slate-800 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Quotation total</p>
-            <p className="mt-1 font-bold">₹{Number(quote.grand_total).toLocaleString("en-IN")}</p>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6 text-center">
+          <div className="rounded-xl bg-slate-950 border border-slate-800 p-3 sm:p-4 min-w-0">
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-400">Quotation total</p>
+            <p className="mt-1 font-bold text-sm sm:text-base whitespace-nowrap">{formatINR(quote.grand_total)}</p>
           </div>
-          <div className="rounded-xl bg-emerald-950 border border-emerald-900 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-300">Paid so far</p>
-            <p className="mt-1 font-bold text-emerald-300">₹{totalPaid.toLocaleString("en-IN")}</p>
+          <div className="rounded-xl bg-emerald-950 border border-emerald-900 p-3 sm:p-4 min-w-0">
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-emerald-300">Paid so far</p>
+            <p className="mt-1 font-bold text-sm sm:text-base whitespace-nowrap text-emerald-300">{formatINR(totalPaid)}</p>
           </div>
-          <div className={`rounded-xl border p-4 ${balance > 0 ? "bg-amber-950 border-amber-900" : "bg-emerald-950 border-emerald-900"}`}>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-300">Balance due</p>
-            <p className={`mt-1 font-bold ${balance > 0 ? "text-amber-300" : "text-emerald-300"}`}>
+          <div className={`rounded-xl border p-3 sm:p-4 min-w-0 ${balance > 0 ? "bg-amber-950 border-amber-900" : "bg-emerald-950 border-emerald-900"}`}>
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-300">Balance due</p>
+            <p className={`mt-1 font-bold text-sm sm:text-base whitespace-nowrap ${balance > 0 ? "text-amber-300" : "text-emerald-300"}`}>
               {balance > 0 ? `₹${balance.toLocaleString("en-IN")}` : "₹0 ✓"}
             </p>
           </div>

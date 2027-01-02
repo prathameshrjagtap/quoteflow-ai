@@ -3,6 +3,7 @@ import { useReactToPrint } from "react-to-print";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/Toast";
 import { createQuote, upsertCustomer, fetchSettings, fetchPlan } from "../lib/db";
+import { formatINR } from "../lib/share";
 import { normalizeSettings } from "../lib/normalizeSettings";
 import { suggestPrice, generateQuoteSummary } from "../lib/ai";
 import QuotePreview from "../components/quote/QuotePreview";
@@ -466,7 +467,7 @@ export default function CreateQuote() {
                   <div>
                     <label className="md:hidden block text-slate-500 text-xs mb-1">Line Total</label>
                     <div className={`${inputClass} flex items-center font-medium w-full`}>
-                      ₹{(item.quantity * item.price).toFixed(2)}
+                      {formatINR(item.quantity * item.price)}
                     </div>
                   </div>
 
@@ -574,15 +575,15 @@ export default function CreateQuote() {
         <div className="space-y-4 text-lg">
           <div className="flex justify-between">
             <span>Subtotal</span>
-            <span>₹{subtotal.toFixed(2)}</span>
+            <span>{formatINR(subtotal)}</span>
           </div>
           <div className="flex justify-between">
             <span>GST ({gstRate}%)</span>
-            <span>₹{gst.toFixed(2)}</span>
+            <span>{formatINR(gst)}</span>
           </div>
           <div className="border-t border-slate-700 pt-4 flex justify-between font-bold text-2xl">
             <span>Total</span>
-            <span>₹{grandTotal.toFixed(2)}</span>
+            <span>{formatINR(grandTotal)}</span>
           </div>
         </div>
       </div>

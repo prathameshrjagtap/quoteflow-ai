@@ -1,7 +1,8 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { fetchCustomerById, fetchQuotesByCustomerEmail } from "../lib/db";
+import { fetchCustomerById, fetchQuotesByCustomerEmail, fetchAllPayments } from "../lib/db";
+import { formatINR } from "../lib/share";
 
 export default function CustomerDetails() {
   const { id } = useParams();
@@ -10,6 +11,7 @@ export default function CustomerDetails() {
 
   const [customer, setCustomer] = useState(null);
   const [relatedQuotes, setRelatedQuotes] = useState([]);
+  const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -20,6 +22,7 @@ export default function CustomerDetails() {
         setCustomer(cust);
         const quotes = await fetchQuotesByCustomerEmail(user.id, cust.email);
         setRelatedQuotes(quotes);
+        setPayments(await fetchAllPayments(user.id));
       } catch (err) {
         setError("Customer not found.");
         console.error(err);
@@ -64,15 +67,24 @@ export default function CustomerDetails() {
   // Total quotes is the actual live count from the quotes table
   const totalQuotes = relatedQuotes.length;
 
-  // Revenue = sum of grand_total for Paid quotes only
-  const totalRevenue = relatedQuotes
-    .filter((q) => q.status === "Paid")
-    .reduce((sum, q) => sum + Number(q.grand_total), 0);
-
-  // Pipeline = sum of all non-Paid quotes (optional visibility)
-  const pipeline = relatedQuotes
-    .filter((q) => q.status !== "Paid")
-    .reduce((sum, q) => sum + Number(q.grand_total), 0);
+  // Revenue = money actually received (payment entries, incl. advances).
+  // Pipeline = balance still due = quote totals minus payments received.
+  const quoteIds = new Set(relatedQuotes.map((q) => q.id));
+  const totalRevenue = payments
+    .filter((p) => quoteIds.has(p.quote_id))
+    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const pipeline = relatedQuotes.reduce(
+    (sum, q) =>
+      sum +
+      Math.max(
+        Number(q.grand_total || 0) -
+          payments
+            .filter((p) => p.quote_id === q.id)
+            .reduce((s, p) => s + Number(p.amount || 0), 0),
+        0
+      ),
+    0
+  );
 
   return (
     <div className="max-w-6xl">
@@ -107,14 +119,14 @@ export default function CustomerDetails() {
         <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800">
           <p className="text-slate-400 text-sm mb-1">Revenue (Paid)</p>
           <p className="text-4xl font-bold text-green-400">
-            ₹{totalRevenue.toFixed(2)}
+            {formatINR(totalRevenue)}
           </p>
         </div>
 
         <div className="surface-card bg-slate-900 p-6 rounded-xl border border-slate-800">
           <p className="text-slate-400 text-sm mb-1">Pipeline (Unpaid)</p>
           <p className="text-4xl font-bold text-yellow-400">
-            ₹{pipeline.toFixed(2)}
+            {formatINR(pipeline)}
           </p>
         </div>
       </div>
@@ -175,7 +187,7 @@ export default function CustomerDetails() {
                       })}
                     </p>
                     <p className="mt-3 text-lg font-medium">
-                      ₹{Number(quote.grand_total).toFixed(2)}
+                      {formatINR(quote.grand_total)}
                     </p>
                   </div>
                   <div className="text-slate-400 text-sm">

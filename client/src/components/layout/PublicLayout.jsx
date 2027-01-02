@@ -25,9 +25,9 @@ export default function PublicLayout({ children }) {
   return (
     <div className="min-h-screen bg-[#fbfbfa] text-slate-900 flex flex-col antialiased">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
           <Brand />
-          <nav className="flex items-center gap-2 sm:gap-3 text-sm">
+          <nav className="flex items-center gap-1 sm:gap-3 text-sm shrink-0">
             <Link
               to="/pricing"
               className="hidden sm:inline-block px-3 py-2 text-slate-600 hover:text-slate-900 font-medium"
@@ -45,21 +45,21 @@ export default function PublicLayout({ children }) {
             {user ? (
               <Link
                 to="/dashboard"
-                className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-lg font-semibold"
+                className="bg-emerald-700 hover:bg-emerald-800 text-white px-3 sm:px-4 py-2.5 rounded-lg font-semibold whitespace-nowrap"
               >
-                Open dashboard
+                <span className="sm:hidden">Dashboard</span><span className="hidden sm:inline">Open dashboard</span>
               </Link>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="px-3 py-2 text-slate-700 hover:text-slate-900 font-medium"
+                  className="px-2 sm:px-3 py-2 text-slate-700 hover:text-slate-900 font-medium whitespace-nowrap"
                 >
                   Log in
                 </Link>
                 <Link
                   to="/register"
-                  className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-lg font-semibold"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white px-3 sm:px-4 py-2.5 rounded-lg font-semibold whitespace-nowrap"
                 >
                   Start free
                 </Link>

@@ -142,7 +142,7 @@ export default function Admin() {
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-800">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="bg-slate-900 text-left text-slate-400">
                 <th className="px-4 py-3 font-medium">Email</th>
@@ -161,7 +161,7 @@ export default function Admin() {
                     key={u.email}
                     className="border-t border-slate-800 bg-slate-950 hover:bg-slate-900/60"
                   >
-                    <td className="px-4 py-3 break-all">{u.email}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">{u.email}</td>
                     <td className="px-4 py-3">
                       <span
                         className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${
