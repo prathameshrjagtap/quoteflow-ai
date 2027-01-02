@@ -258,3 +258,20 @@ html.light .text-yellow-400{color:#B45309!important}
   .quote-document .quote-signature{break-inside:avoid}
   .quote-document{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* Fix R14: public header overflow on phones (signed-in pricing page).
+   Root cause: the unlayered mobile rule `nav a{display:flex}` above
+   overrides Tailwind v4's layered `hidden` utility (unlayered CSS wins
+   over @layer rules regardless of specificity), so Pricing and Sample
+   PDF showed on phones despite hidden/sm:/md: classes and pushed the
+   Dashboard CTA off the right edge. These unlayered classes own the
+   display of the secondary header links instead: hidden on phones
+   (both links stay in the footer), Pricing from tablet, Sample PDF
+   from desktop. */
+.public-nav-pricing,.public-nav-sample{display:none}
+@media screen and (min-width:768px){
+  .public-nav-pricing{display:inline-flex;align-items:center}
+}
+@media screen and (min-width:1024px){
+  .public-nav-sample{display:inline-flex;align-items:center}
+}

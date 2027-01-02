@@ -30,7 +30,7 @@ export default function PublicLayout({ children }) {
           <nav className="flex items-center gap-1 sm:gap-3 text-sm shrink-0">
             <Link
               to="/pricing"
-              className="hidden sm:inline-block px-3 py-2 text-slate-600 hover:text-slate-900 font-medium"
+              className="public-nav-pricing px-3 py-2 text-slate-600 hover:text-slate-900 font-medium whitespace-nowrap"
             >
               Pricing
             </Link>
@@ -38,7 +38,7 @@ export default function PublicLayout({ children }) {
               href="/sample-quotation.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:inline-block px-3 py-2 text-slate-600 hover:text-slate-900 font-medium"
+              className="public-nav-sample px-3 py-2 text-slate-600 hover:text-slate-900 font-medium whitespace-nowrap"
             >
               Sample PDF
             </a>
